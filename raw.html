@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-Graded Coins | My Coin Collection</title>
+<style>
+  :root{--bg:#14110d;--panel:#1f1a14;--line:#3a3025;--text:#f1e8d8;--muted:#a89a82;--gold:#d4a537;--gold2:#f2d27a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+  a{color:var(--gold2)}
+  header.nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:rgba(20,17,13,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .logo{font-weight:bold;letter-spacing:.08em;color:var(--gold2)}
+  nav a{margin-left:22px;text-decoration:none;color:var(--muted);font-family:system-ui,sans-serif;font-size:.9rem}
+  nav a:hover{color:var(--gold2)}
+  .hero{text-align:center;padding:90px 5vw 70px;background:radial-gradient(circle at 50% 0,#3a2c12 0,transparent 60%)}
+  .hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:20px 0 10px}
+  .hero p{max-width:560px;margin:0 auto 26px;color:var(--muted);font-size:1.1rem}
+  .btn{display:inline-block;background:var(--gold);color:#1a1405;border:0;padding:11px 24px;border-radius:6px;font:600 .95rem system-ui,sans-serif;cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--gold2)}
+  .coin{border-radius:50%;display:grid;place-items:center;font-weight:bold;color:#3b2a05;background:radial-gradient(circle at 30% 25%,#fff3c0,var(--gold) 55%,#8a6410);box-shadow:inset 0 0 0 4px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.5)}
+  .coin.silver{background:radial-gradient(circle at 30% 25%,#fff,#c3c7cc 55%,#7b8087);color:#2b2e33}
+  .coin.copper{background:radial-gradient(circle at 30% 25%,#ffd9b8,#c0743a 55%,#6b3410);color:#3a1a05}
+  .hero .coin{width:110px;height:110px;margin:auto;font-size:2.6rem;animation:spin 8s ease-in-out infinite}
+  @keyframes spin{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
+  section{padding:60px 5vw;max-width:1200px;margin:auto}
+  h2{font-size:2rem;margin:0 0 24px;color:var(--gold2)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;text-align:center}
+  .stat b{display:block;font-size:2rem;color:var(--gold)}
+  .stat span{color:var(--muted);font:.85rem system-ui,sans-serif}
+  .tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  input,select,textarea{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:.95rem system-ui,sans-serif}
+  .tools input{flex:1;min-width:180px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;text-align:center;transition:.2s;position:relative}
+  .card:hover{transform:translateY(-4px);border-color:var(--gold)}
+  .card .coin{width:90px;height:90px;margin:0 auto 14px;font-size:1.3rem}
+  .card img{width:100%;height:190px;object-fit:contain;background:#0d0b08;border-radius:10px;margin:8px auto 14px;display:block;border:2px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:zoom-in}
+  .card h3{margin:0 0 4px}
+  .card .meta{color:var(--muted);font:.85rem system-ui,sans-serif}
+  .card .note{margin:10px 0 0;font-size:.9rem;color:#cdbfa6}
+  .tag{display:inline-block;margin-top:10px;padding:2px 10px;border:1px solid var(--gold);border-radius:99px;color:var(--gold2);font:.75rem system-ui,sans-serif}
+  .del{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted);font:.8rem system-ui,sans-serif;cursor:pointer}
+  .del:hover{color:#e66}
+  .inq{margin-top:12px;background:none;border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:6px 14px;font:.85rem system-ui,sans-serif;cursor:pointer}
+  .inq:hover{background:var(--gold);color:#1a1405}
+  #lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+  #lb.open{display:flex}
+  #lb img{max-width:100%;max-height:80vh;border-radius:8px;box-shadow:0 10px 40px #000}
+  #lb .cap{color:var(--text);font-family:system-ui,sans-serif;text-align:center}
+  #lb button{position:absolute;top:16px;right:20px;background:var(--gold);color:#1a1405;border:0;border-radius:6px;padding:8px 16px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+  .pp{display:inline-block;margin:12px 0 0 6px;background:#ffc439;color:#111;border-radius:6px;padding:7px 14px;font:600 .85rem system-ui,sans-serif;text-decoration:none}
+  .pp:hover{background:#f2ba36}
+  .edit{position:absolute;top:8px;left:10px;background:none;border:0;color:var(--muted);font:.8rem system-ui,sans-serif;cursor:pointer}
+  .edit:hover{color:var(--gold2)}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  form .wide{grid-column:1/-1}
+  .about p{max-width:700px;color:#cdbfa6}
+  .contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:760px){.contact-wrap{grid-template-columns:1fr}}
+  .contact-info{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .contact-info p{margin:0 0 14px;color:#cdbfa6}
+  .contact-info dt{color:var(--muted);font:.8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+  .contact-info dd{margin:0 0 14px}
+  #contactForm{grid-template-columns:1fr}
+  footer{text-align:center;padding:40px;color:var(--muted);font:.85rem system-ui,sans-serif;border-top:1px solid var(--line)}
+  body:not(.admin) .edit,body:not(.admin) .del,body:not(.admin) #add,body:not(.admin) .nav-add,body:not(.admin) .reset{display:none!important}
+  .admin-bar{display:none;background:var(--gold);color:#1a1405;text-align:center;padding:6px;font:600 .85rem system-ui,sans-serif}
+  body.admin .admin-bar{display:block}
+</style>
+</head>
+<body>
+<div class="admin-bar">Admin mode: edit, delete and add are visible only to you. <a href="?admin=off" style="color:#1a1405">Exit</a></div>
+<header class="nav">
+  <div class="logo">◉ MY COINS</div>
+  <nav><a href="index.html">Graded Coins</a><a href="#collection">Non-Graded Coins</a><a class="nav-add" href="#add">Add a coin</a><a href="#about">About</a><a href="#contact">Reach Out</a></nav>
+</header>
+
+<div class="hero">
+  <div class="coin">$</div>
+  <h1>Non-Graded Coins</h1>
+  <p>Raw coins without NGC or PCGS slabs. Condition is described by the seller grade, not a certified grade.</p>
+  <a class="btn" href="#collection">View the coins</a>
+</div>
+
+<section>
+  <div class="stats">
+    <div class="stat"><b id="sCount">0</b><span>Coins</span></div>
+    <div class="stat"><b id="sCountries">0</b><span>Countries</span></div>
+    <div class="stat"><b id="sOldest">–</b><span>Oldest year</span></div>
+    <div class="stat"><b id="sValue">$0</b><span>Est. value</span></div>
+  </div>
+</section>
+
+<section id="collection">
+  <h2>Non-Graded Coins</h2>
+  <div class="tools">
+    <input id="search" placeholder="Search by name, country or year…">
+    <select id="metalFilter"><option value="">All metals</option><option>Gold</option><option>Silver</option><option>Copper</option><option>Other</option></select>
+    <select id="sort"><option value="year">Sort: year</option><option value="country">Sort: country</option><option value="value">Sort: value</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="add">
+  <h2>Add a Coin</h2>
+  <form id="form">
+    <input name="name" placeholder="Coin name (e.g. Morgan Dollar)" required>
+    <input name="country" placeholder="Country" required>
+    <input name="year" type="number" placeholder="Year" required>
+    <select name="metal"><option>Gold</option><option>Silver</option><option>Copper</option><option>Other</option></select>
+    <select name="grade"><option>Good</option><option>Fine</option><option>Very Fine</option><option>Extremely Fine</option><option>About Uncirculated</option><option>Uncirculated</option><option>Circulated</option><option>Ungraded</option><option>NGC MS61</option><option>NGC MS62</option><option>NGC MS63</option><option>NGC MS64</option><option>NGC MS65</option><option>NGC MS66</option><option>NGC MS67</option><option>NGC MS68</option><option>NGC PF66</option><option>NGC PF67</option><option>NGC PF68</option><option>NGC PF70</option><option>PCGS MS61</option><option>PCGS MS62</option><option>PCGS MS63</option><option>PCGS MS64</option><option>PCGS MS65</option></select>
+    <input name="value" type="number" step="0.01" placeholder="Est. value ($)">
+    <label class="wide" style="color:var(--muted);font:.9rem system-ui,sans-serif">Photo (optional) <input id="photo" type="file" accept="image/*" style="margin-left:8px"></label>
+    <textarea class="wide" name="note" rows="2" placeholder="Notes (where you found it, story…)"></textarea>
+    <button class="btn wide" id="submitBtn" type="submit">Add to collection</button>
+    <button class="btn wide" id="cancelBtn" type="button" style="display:none;background:var(--line);color:var(--text)">Cancel edit</button>
+  </form>
+</section>
+
+<section id="about" class="about">
+  <h2>About This Hobby</h2>
+  <p>I started collecting coins as a kid, and I've been hooked on numismatics ever since. Every coin carries a story: who minted it, who spent it, and how it survived. Edit this paragraph in <code>index.html</code> to tell your own story.</p>
+</section>
+
+<section id="contact">
+  <h2>Reach Out</h2>
+  <div class="contact-wrap">
+    <div class="contact-info">
+      <p>Want to trade, ask about a coin, or just talk numismatics? Get in touch.</p>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:your.email@example.com">your.email@example.com</a></dd>
+        <dt>Location</dt><dd>City, Country</dd>
+        <dt>Social</dt><dd><a href="#">@your_handle</a> · <a href="#">Instagram</a> · <a href="#">Forum profile</a></dd>
+      </dl>
+    </div>
+    <form id="contactForm">
+      <input name="cname" placeholder="Your name" required>
+      <input name="cemail" type="email" placeholder="Your email" required>
+      <textarea name="cmsg" rows="4" placeholder="Your message" required></textarea>
+      <button class="btn" type="submit">Send message</button>
+    </form>
+  </div>
+</section>
+
+<div id="lb" onclick="if(event.target===this||event.target.tagName==='BUTTON')closeZoom()">
+  <button type="button">← Back to collection</button><img alt=""><div class="cap"></div>
+</div>
+
+<footer>© <span id="yr"></span> My Coin Collection · Changes are saved in this browser. <a class="reset" href="#" onclick="resetAll();return false">Reset collection</a></footer>
+
+<script>
+// Admin mode: open the page once with ?admin=on (turn off with ?admin=off)
+try{const q=new URLSearchParams(location.search).get('admin');if(q==='on')localStorage.setItem('admin','1');if(q==='off')localStorage.removeItem('admin');if(localStorage.getItem('admin'))document.body.classList.add('admin')}catch(e){}
+// Put your PayPal.me username here (paypal.me/<username>)
+const SHOW_PAYPAL=false; // set to true to show "Buy with PayPal" buttons
+const PAYPAL_ME='your-paypal-username';
+const sample=[
+ {"name": "British India 1912 George V Half Rupee About Uncirculated Silver Coin", "country": "India (British)", "year": 1912, "metal": "Silver", "grade": "About Uncirculated", "value": 18, "photo": "images/raw/nz0AAOSwy2Ngp_du.webp", "note": ""},
+ {"name": "2000 1C Mint Error Type Set NGC, 4 coins", "country": "USA", "year": 2000, "metal": "Other", "grade": "Ungraded", "value": 81, "photo": "images/raw/DVIAAOSwClBgpaLK.webp", "note": ""},
+ {"name": "U.S. Mint State Quarter Coin/Die Set \"Arkansas”", "country": "USA", "year": 0, "metal": "Other", "grade": "Uncirculated", "value": 38, "photo": "images/raw/9GEAAOSwXQJgEe4p.webp", "note": ""},
+ {"name": "1954 India bull 7 coin set Bombay mint mark", "country": "India (Republic)", "year": 1954, "metal": "Other", "grade": "Ungraded", "value": 86, "photo": "images/raw/CRgAAOSwzA9gHwQL.webp", "note": ""},
+ {"name": "INDIA - Lot of 3 coins, (60's,70's,80's)", "country": "India (British)", "year": 0, "metal": "Other", "grade": "Ungraded", "value": 4, "photo": "images/raw/0iwAAOSw7axfzAa4.webp", "note": ""},
+ {"name": "Spain Official Caravel Bronze 4 Coins Commemorating Discovery Of America", "country": "Spain", "year": 0, "metal": "Other", "grade": "Ungraded", "value": 10, "photo": "images/raw/Sr0AAOSw5aVfxUmf.webp", "note": ""},
+ {"name": "1945-L India Uncirculated Silver Half Rupee", "country": "India (British)", "year": 1945, "metal": "Silver", "grade": "Uncirculated", "value": 5, "photo": "images/raw/W48AAOSwuINf3N4b.webp", "note": ""},
+ {"name": "India 1/2 Rupee 1954 Ef+ 10N By Coinmountain", "country": "India (Republic)", "year": 1954, "metal": "Other", "grade": "Extremely Fine", "value": 5, "photo": "images/raw/7DAAAOSwGGNfHqOQ.webp", "note": ""},
+ {"name": "India Half Anna 1943", "country": "India (British)", "year": 1943, "metal": "Copper", "grade": "Ungraded", "value": 6, "photo": "images/raw/_WMAAOSwEGte_k21.webp", "note": ""},
+ {"name": "Coin, INDIA-REPUBLIC, 25 Paise, 1980, EF(40-45), Copper-nickel", "country": "India (Republic)", "year": 1980, "metal": "Other", "grade": "Extremely Fine", "value": 7, "photo": "images/raw/yPsAAOSw8Ehe0aI1.webp", "note": ""},
+ {"name": "2020 P&D Kennedy Half Dollar Uncirculated Pre-Sale June 01", "country": "USA", "year": 2020, "metal": "Other", "grade": "Uncirculated", "value": 5, "photo": "images/raw/yoEAAOSwogZejhm6.webp", "note": ""},
+ {"name": "1929 India 2 Annas Coin", "country": "India (British)", "year": 1929, "metal": "Other", "grade": "Ungraded", "value": 6, "photo": "images/raw/A_8AAOSwqSteq3nr.webp", "note": ""},
+ {"name": "1901 British India Victoria Silver Rupee A3/I/B Unc", "country": "India (British)", "year": 1901, "metal": "Silver", "grade": "Uncirculated", "value": 40, "photo": "images/raw/VwQAAOSw9htenQ0K.webp", "note": ""},
+ {"name": "1905 B British India Silver Rupee UNC", "country": "India (British)", "year": 1905, "metal": "Silver", "grade": "Uncirculated", "value": 31, "photo": "images/raw/DKMAAOSwPyRenQeO.webp", "note": ""},
+ {"name": "India Half Rupee Ad 1892 \" B \" Incuse Very Fine", "country": "India (British)", "year": 1892, "metal": "Silver", "grade": "Very Fine", "value": 70, "photo": "images/raw/EZ8AAOSwDKhehLhS.webp", "note": ""},
+ {"name": "1927 India 2 Annas Lot High Grade! Beautiful!", "country": "India (British)", "year": 1927, "metal": "Other", "grade": "Extremely Fine", "value": 45, "photo": "images/raw/mvEAAOSw7BBedU_n.webp", "note": ""},
+ {"name": "India (1984) 1830 Dated Aluminum Fantasy Crown Proof", "country": "India (Republic)", "year": 1984, "metal": "Other", "grade": "Ungraded", "value": 17, "photo": "images/raw/N44AAOSw0m5eAqkE.webp", "note": ""},
+ {"name": "The Republic Of India 1973 Proof Coin Set", "country": "India (Republic)", "year": 1973, "metal": "Other", "grade": "Ungraded", "value": 143, "photo": "images/raw/9uoAAOSwFmFdlV3O.webp", "note": ""},
+ {"name": "British India 3 1947 (Lahore) Rupee, One 1947B Tiger Rupee. AU to Unc. 4 coins", "country": "India (British)", "year": 1947, "metal": "Other", "grade": "About Uncirculated", "value": 28, "photo": "images/raw/BFUAAOSwJtNdfFN3.webp", "note": ""},
+ {"name": "India Portuguese 1959 60 Centavos BU", "country": "Portuguese India", "year": 1959, "metal": "Other", "grade": "Uncirculated", "value": 8, "photo": "images/raw/chAAAOSwEEVdQ3TG.webp", "note": ""},
+ {"name": "Scarce British East India Victoria Empress ¼ silver Rupee 1883 High grade", "country": "India (British)", "year": 1883, "metal": "Silver", "grade": "Extremely Fine", "value": 77, "photo": "images/raw/0WgAAOSwIUddPzbX.webp", "note": ""},
+ {"name": "India British 1935 1/2 Rupee", "country": "India (British)", "year": 1935, "metal": "Silver", "grade": "Ungraded", "value": 13, "photo": "images/raw/dsIAAOSwQsFcoA1J.webp", "note": ""},
+ {"name": "India British 1917-C 1/4 Rupee BU", "country": "India (British)", "year": 1917, "metal": "Silver", "grade": "Uncirculated", "value": 14, "photo": "images/raw/sZoAAOSwL35cnVkz.webp", "note": ""},
+ {"name": "George V One Rupee 1921 Silver Coin High Grade UNC", "country": "India (British)", "year": 1921, "metal": "Silver", "grade": "Extremely Fine", "value": 68, "photo": "images/raw/IDYAAOSwwDJcWUXU.webp", "note": ""},
+ {"name": "India Portuguese 1935 Rupee BU", "country": "Portuguese India", "year": 1935, "metal": "Silver", "grade": "Uncirculated", "value": 41, "photo": "images/raw/VuYAAOSwWKpcksg1.webp", "note": ""},
+ {"name": "India - 1897 C and 1899 C - 1/12 Anna & 1898 B 2 Annas - 3 Great Coins!", "country": "India (British)", "year": 1897, "metal": "Silver", "grade": "Ungraded", "value": 16, "photo": "images/raw/HqMAAOSwrMhcjojs.webp", "note": ""},
+ {"name": "India - 1884 B - 1 Rupee - Great Silver Coin!", "country": "India (British)", "year": 1884, "metal": "Silver", "grade": "Ungraded", "value": 26, "photo": "images/raw/pscAAOSwLgFcjomx.webp", "note": ""},
+ {"name": "India - 1882 B - 1 Rupee - Great Silver Coin!", "country": "India (British)", "year": 1882, "metal": "Silver", "grade": "Ungraded", "value": 29, "photo": "images/raw/tZgAAOSwNXpcjpAx.webp", "note": ""},
+ {"name": "India British Victoria Half Rupee Ad 1882 With Dot Above Flower Bombay Very Fine", "country": "India (British)", "year": 1882, "metal": "Silver", "grade": "Very Fine", "value": 120, "photo": "images/raw/sGEAAOSw_KpceCAg.webp", "note": ""},
+ {"name": "India British Victoria Half Rupee Ad 1882 \" Dot \" Bombay Vf +++ Nice Appeal", "country": "India (British)", "year": 1882, "metal": "Silver", "grade": "Very Fine", "value": 169, "photo": "images/raw/THUAAOSwYpVceCSn.webp", "note": ""},
+ {"name": "India British Victoria Half Rupee Ad 1889 \" C \" Incuse Calcutta About Ef Grade", "country": "India (British)", "year": 1889, "metal": "Silver", "grade": "Extremely Fine", "value": 116, "photo": "images/raw/KkwAAOSwm79ceBmX.webp", "note": ""},
+ {"name": "India British Victoria Half Rupee Ad 1874 With Dot Ex Fine Rare This Grade", "country": "India (British)", "year": 1874, "metal": "Silver", "grade": "Extremely Fine", "value": 186, "photo": "images/raw/JiIAAOSwjXZceCOd.webp", "note": ""},
+ {"name": "India British Victoria Half Rupee Ad 1877 \" Dot \" Bombay Vf +++ Nice Appeal Rare", "country": "India (British)", "year": 1877, "metal": "Silver", "grade": "Very Fine", "value": 263, "photo": "images/raw/XAAAAOSwBBRceCTm.webp", "note": ""},
+ {"name": "India British Edward Vii 1908 1 Anna, Better Grade", "country": "India (British)", "year": 1908, "metal": "Copper", "grade": "Ungraded", "value": 17, "photo": "images/raw/VZUAAOSw8xxcf4xp.webp", "note": ""},
+ {"name": "1858 East India Company 1/4 Quarter Anna world coin Excellent BU Red Rare", "country": "India (East India Co.)", "year": 1858, "metal": "Copper", "grade": "Extremely Fine", "value": 59, "photo": "images/raw/4XEAAOSwGLZcbiOn.webp", "note": ""},
+ {"name": "15 of India 1917 Silver 2 Annas BU Excellent conditon high value Lot", "country": "India (British)", "year": 1917, "metal": "Silver", "grade": "Extremely Fine", "value": 156, "photo": "images/raw/v0oAAOSwJ5dcczVd.webp", "note": ""},
+ {"name": "British India 1879 Silver Coin One Rupee Uncirculated Rare Coin", "country": "India (British)", "year": 1879, "metal": "Silver", "grade": "Uncirculated", "value": 32, "photo": "images/raw/JCUAAOSwejNccyg1.webp", "note": ""},
+ {"name": "1878 British India 1 Rupee Queen Victoria Silver uncirculated coin", "country": "India (British)", "year": 1878, "metal": "Silver", "grade": "Uncirculated", "value": 65, "photo": "images/raw/_YQAAOSwf69ccyky.webp", "note": ""},
+ {"name": "Moneda India 0,25 Rupias Plata 1915", "country": "India (British)", "year": 1915, "metal": "Silver", "grade": "Ungraded", "value": 17, "photo": "images/raw/JngAAOSwRbpb_t5v.webp", "note": ""},
+ {"name": "India British Victoria Half Rupee Ad 1887 \" B \" Raised Very Fine Plus Scarce", "country": "India (British)", "year": 1887, "metal": "Silver", "grade": "Very Fine", "value": 111, "photo": "images/raw/d2sAAOSwJzpcaABh.webp", "note": ""},
+ {"name": "India British Victoria Half Rupee Ad 1893 \" B \" Incuse Very Fine", "country": "India (British)", "year": 1893, "metal": "Silver", "grade": "Very Fine", "value": 104, "photo": "images/raw/PEUAAOSwq5FcaAES.webp", "note": ""},
+ {"name": "India -1969 - 10, 20, & 50 Paise and 1 & 10 Rupee - Gandhi Centennial - 5 Coins!", "country": "India (Republic)", "year": 1969, "metal": "Other", "grade": "Ungraded", "value": 32, "photo": "images/raw/VnkAAOSwsPNb9w2E.webp", "note": ""},
+ {"name": "India - 1917 C - Silver One (1) Rupee + Bonus Quarter (1/4) Anna - 2 Great Coins", "country": "India (British)", "year": 1917, "metal": "Silver", "grade": "Ungraded", "value": 23, "photo": "images/raw/e8AAAOSw4zdcURkZ.webp", "note": ""},
+ {"name": "India - 1892 B - Silver One (1) Rupee - Must See the Condition - Excellent!!!", "country": "India (British)", "year": 1892, "metal": "Silver", "grade": "Extremely Fine", "value": 38, "photo": "images/raw/mJkAAOSwIbtcURJB.webp", "note": ""},
+ {"name": "Portuguese India Portugal 1/2 Rupia 1936 Au/Unc", "country": "Portuguese India", "year": 1936, "metal": "Silver", "grade": "About Uncirculated", "value": 15, "photo": "images/raw/fZEAAOSw96FcXgnw.webp", "note": ""},
+ {"name": "Portuguese India Portugal 1/2 Rupia 1947 Au/Unc", "country": "Portuguese India", "year": 1947, "metal": "Other", "grade": "About Uncirculated", "value": 17, "photo": "images/raw/4EUAAOSwtRNcXgk1.webp", "note": ""},
+ {"name": "British India 1 Rupee 1901 Au/Unc", "country": "India (British)", "year": 1901, "metal": "Silver", "grade": "About Uncirculated", "value": 22, "photo": "images/raw/6aIAAOSwJtNcXgqY.webp", "note": ""},
+ {"name": "1959 India Portugese 3 Escudos Coin, Nice BU", "country": "Portuguese India", "year": 1959, "metal": "Other", "grade": "Uncirculated", "value": 18, "photo": "images/raw/ncYAAOSwW_JcVR22.webp", "note": ""},
+ {"name": "1959 India Portugese 60 Centavos Coin", "country": "Portuguese India", "year": 1959, "metal": "Other", "grade": "Ungraded", "value": 12, "photo": "images/raw/kf4AAOSwvDpcVR8m.webp", "note": ""},
+ {"name": "1958 India Portugese 60 Centavos Coin", "country": "Portuguese India", "year": 1958, "metal": "Other", "grade": "Ungraded", "value": 12, "photo": "images/raw/ONAAAOSwKV9cVR53.webp", "note": ""},
+ {"name": "1959 India Portugese 6 Escudos Coin", "country": "Portuguese India", "year": 1959, "metal": "Other", "grade": "Ungraded", "value": 16, "photo": "images/raw/H1wAAOSw3s9cVSAD.webp", "note": ""},
+ {"name": "India British 1901-C Rupee Choice BU", "country": "India (British)", "year": 1901, "metal": "Silver", "grade": "Uncirculated", "value": 34, "photo": "images/raw/zzUAAOSwVN1cU56H.webp", "note": ""},
+ {"name": "George V Half Rupee 1936 Silver Coin UNC", "country": "India (British)", "year": 1936, "metal": "Silver", "grade": "Uncirculated", "value": 23, "photo": "images/raw/x30AAOSwJWBcVdHp.webp", "note": ""},
+ {"name": "India British 1919-C Rupee BU", "country": "India (British)", "year": 1919, "metal": "Silver", "grade": "Uncirculated", "value": 41, "photo": "images/raw/snAAAOSw87JcURFf.webp", "note": ""},
+ {"name": "1906 British India Siver 2 Anna-Nice BU", "country": "India (British)", "year": 1906, "metal": "Silver", "grade": "Uncirculated", "value": 60, "photo": "images/raw/DzoAAOSwIJdbovM2.webp", "note": ""},
+ {"name": "India Bengal Pres. 1812(1228 AH) Silver Rupee", "country": "India (East India Co.)", "year": 1812, "metal": "Silver", "grade": "Ungraded", "value": 42, "photo": "images/raw/V4oAAOSwcDdcAfv7.webp", "note": ""},
+ {"name": "India Bengal Pres. 1813(1229 AH) Silver Rupee", "country": "India (East India Co.)", "year": 1813, "metal": "Silver", "grade": "Ungraded", "value": 40, "photo": "images/raw/yfwAAOSwsDZcAfsb.webp", "note": ""},
+ {"name": "1918 British India Silver One Rupee, George V King & Emperor, TONED", "country": "India (British)", "year": 1918, "metal": "Silver", "grade": "Ungraded", "value": 24, "photo": "images/raw/0GcAAOSwpJ5cP68Z.webp", "note": ""},
+ {"name": "India 1 Rupee 1840 AU", "country": "India (British)", "year": 1840, "metal": "Silver", "grade": "About Uncirculated", "value": 38, "photo": "images/raw/dLUAAOSwYV5cRkXG.webp", "note": ""},
+ {"name": "India British 1862 1/4 Rupee UNC", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "Uncirculated", "value": 95, "photo": "images/raw/nzgAAOSwckZcRzv6.webp", "note": ""},
+ {"name": "India British 1913-B Rupee BU", "country": "India (British)", "year": 1913, "metal": "Silver", "grade": "Uncirculated", "value": 100, "photo": "images/raw/xOYAAOSw7OdcRzxe.webp", "note": ""},
+ {"name": "India British 1853 1/2 Pice", "country": "India (British)", "year": 1853, "metal": "Copper", "grade": "Ungraded", "value": 13, "photo": "images/raw/6DgAAOSwH2RcRzpm.webp", "note": ""},
+ {"name": "India British 1919-C Rupee BU", "country": "India (British)", "year": 1919, "metal": "Silver", "grade": "Uncirculated", "value": 44, "photo": "images/raw/5JcAAOSw7aNcRzyD.webp", "note": ""},
+ {"name": "India British 1919-B 1/2 Rupee", "country": "India (British)", "year": 1919, "metal": "Silver", "grade": "Ungraded", "value": 23, "photo": "images/raw/x1wAAOSwptZcRzw5.webp", "note": ""},
+ {"name": "India British 1878 1/12 Anna UNC Brown", "country": "India (British)", "year": 1878, "metal": "Copper", "grade": "Uncirculated", "value": 23, "photo": "images/raw/2vgAAOSwNXpcRzrF.webp", "note": ""},
+ {"name": "India-British 1/2 Anna 1942 Nickel-Brass KM UNC", "country": "India (British)", "year": 1942, "metal": "Other", "grade": "Uncirculated", "value": 5, "photo": "images/raw/cmgAAOSwNphcP98d.webp", "note": ""},
+ {"name": "Aloha Lot 1899 Straits Settlements 5 C. & India 1/2 R. Silver Victoria Coins", "country": "India (British)", "year": 1899, "metal": "Silver", "grade": "Ungraded", "value": 19, "photo": "images/raw/ToIAAOSwsQJcO0Sr.webp", "note": ""},
+ {"name": "1904 British India Silver 1/4 Rupee, George VII King Emperor, Toned", "country": "India (British)", "year": 1904, "metal": "Silver", "grade": "Ungraded", "value": 12, "photo": "images/raw/rLoAAOSwmaJcP6vu.webp", "note": ""},
+ {"name": "Aloha Lot British India East India Co 1835 One Rupee William Iiii Km# 450.1", "country": "India (East India Co.)", "year": 1835, "metal": "Silver", "grade": "Ungraded", "value": 30, "photo": "images/raw/aV8AAOSw76lcN4P_.webp", "note": ""},
+ {"name": "1875 India 1 Rupee Coin", "country": "India (British)", "year": 1875, "metal": "Silver", "grade": "Ungraded", "value": 19, "photo": "images/raw/HVkAAOSwNJJcOnYX.webp", "note": ""},
+ {"name": "1938 1 Rupee India Silver Coin", "country": "India (British)", "year": 1938, "metal": "Silver", "grade": "Ungraded", "value": 72, "photo": "images/raw/lmEAAOSwnWpcOOgY.webp", "note": ""},
+ {"name": "1942 India half anna coin", "country": "India (British)", "year": 1942, "metal": "Copper", "grade": "Ungraded", "value": 3, "photo": "images/raw/nCQAAOSw5mhb6zZr.webp", "note": ""},
+ {"name": "1944 C India half anna coin", "country": "India (British)", "year": 1944, "metal": "Copper", "grade": "Ungraded", "value": 2, "photo": "images/raw/Tx8AAOSwcH5cGpqQ.webp", "note": ""},
+ {"name": "1841 British INDIA 2 Anna Ch BU+ Lustrous Silver Queen Victoria Two Anna Coin", "country": "India (British)", "year": 1841, "metal": "Silver", "grade": "Uncirculated", "value": 136, "photo": "images/raw/AhkAAOSwDftbhyyN.webp", "note": ""},
+ {"name": "1938 British India Silver Rupee, George VI King Emperor High Grade", "country": "India (British)", "year": 1938, "metal": "Silver", "grade": "Extremely Fine", "value": 133, "photo": "images/raw/zx0AAOSwfTlcNPjl.webp", "note": ""},
+ {"name": "1862 BRITISH INDIA 2 ANNAS - Hard to Find Silver Coin - Lot", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "Ungraded", "value": 13, "photo": "images/raw/DPAAAOSwCjpcMFV3.webp", "note": ""},
+ {"name": "1862 British India Half Anna Coin Queen Victoria KM# 468", "country": "India (British)", "year": 1862, "metal": "Copper", "grade": "Ungraded", "value": 35, "photo": "images/raw/L6UAAOSwCXxcLT3m.webp", "note": ""},
+ {"name": "India 1/4 Rupee 1944 Silver", "country": "India (British)", "year": 1944, "metal": "Silver", "grade": "Ungraded", "value": 5, "photo": "images/raw/GrIAAOSwMl9aXk2b.webp", "note": ""},
+ {"name": "India 1/4 Rupee 1835 Scarce Nice Details & Toning", "country": "India (British)", "year": 1835, "metal": "Silver", "grade": "Ungraded", "value": 108, "photo": "images/raw/Hd8AAOSwwXRcECAc.webp", "note": ""},
+ {"name": "India 1/4 Rupee 1947 High Grade", "country": "India (British)", "year": 1947, "metal": "Other", "grade": "Extremely Fine", "value": 7, "photo": "images/raw/YpYAAOSwUH5aVqnW.webp", "note": ""},
+ {"name": "India 1 Anna 1917 Sharp Details George V", "country": "India (British)", "year": 1917, "metal": "Copper", "grade": "Ungraded", "value": 11, "photo": "images/raw/7x8AAOSwcT5bs0PP.webp", "note": ""},
+ {"name": "India 1/12 Anna 1876 Victoria Nice Sharp Details", "country": "India (British)", "year": 1876, "metal": "Copper", "grade": "Ungraded", "value": 18, "photo": "images/raw/m1MAAOSw1KRcAYmi.webp", "note": ""},
+ {"name": "India 1/12 Anna 1835 Nice Details", "country": "India (British)", "year": 1835, "metal": "Copper", "grade": "Ungraded", "value": 11, "photo": "images/raw/00AAAOSwp0pauToY.webp", "note": ""},
+ {"name": "India 1/4 Anna 1862 Lovely Sharp Details", "country": "India (British)", "year": 1862, "metal": "Copper", "grade": "Ungraded", "value": 19, "photo": "images/raw/CWIAAOSwmb9auTq0.webp", "note": ""},
+ {"name": "India 1/12 Anna 1924 Bombay", "country": "India (British)", "year": 1924, "metal": "Copper", "grade": "Ungraded", "value": 3, "photo": "images/raw/9N8AAOSwVpRbO6M3.webp", "note": ""},
+ {"name": "India 1/4 Anna 1835 Nice Details", "country": "India (British)", "year": 1835, "metal": "Copper", "grade": "Ungraded", "value": 10, "photo": "images/raw/tcUAAOSwdW9aKjsY.webp", "note": ""},
+ {"name": "India 2 Annas 1862 Lovely Toning Sharp Details Victoria", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "Ungraded", "value": 38, "photo": "images/raw/iSUAAOSwwTFcAZbt.webp", "note": ""},
+ {"name": "1862 British India Queen Victoria 2 Annas Silver Coin", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "Ungraded", "value": 23, "photo": "images/raw/qS8AAOSwIP1bcmgc.webp", "note": ""},
+ {"name": "1932 C India 1/2 Pice Gem RB", "country": "India (British)", "year": 1932, "metal": "Copper", "grade": "Uncirculated", "value": 24, "photo": "images/raw/NZ4AAOSwENVcH93l.webp", "note": ""},
+ {"name": "1947 L India Rupee XF scarce Lahore struck coin", "country": "India (British)", "year": 1947, "metal": "Other", "grade": "Extremely Fine", "value": 9, "photo": "images/raw/4tEAAOSwdZBcH_2u.webp", "note": ""},
+ {"name": "1932 C India 1/2 Pice Gem RB", "country": "India (British)", "year": 1932, "metal": "Copper", "grade": "Uncirculated", "value": 24, "photo": "images/raw/pO4AAOSwwjRcH94R.webp", "note": ""},
+ {"name": "1940 C India 1/4 Anna Gem RB 2nd Head", "country": "India (British)", "year": 1940, "metal": "Copper", "grade": "Uncirculated", "value": 6, "photo": "images/raw/zmAAAOSw2bFcHm_x.webp", "note": ""},
+ {"name": "1939 C India 1/12 Anna Gem RB 1st Head", "country": "India (British)", "year": 1939, "metal": "Copper", "grade": "Uncirculated", "value": 24, "photo": "images/raw/BF4AAOSwznxcH9pj.webp", "note": ""},
+ {"name": "1922 C India 1/2 Pice Gem Red Doubled Rev", "country": "India (British)", "year": 1922, "metal": "Copper", "grade": "Uncirculated", "value": 19, "photo": "images/raw/xiEAAOSwZtRcH9ym.webp", "note": ""},
+ {"name": "1944 L India 1/2 Rupee Choice toned", "country": "India (British)", "year": 1944, "metal": "Silver", "grade": "Uncirculated", "value": 10, "photo": "images/raw/HrgAAOSwmE5cH_zA.webp", "note": ""},
+ {"name": "Old British India Coin - 1947 Quarter Rupee - Circulated", "country": "India (British)", "year": 1947, "metal": "Other", "grade": "Circulated", "value": 0, "photo": "images/raw/5mUAAOSwLKNbujD0.webp", "note": ""},
+ {"name": "Old British India Coin - 1945 2 Annas - Circulated", "country": "India (British)", "year": 1945, "metal": "Other", "grade": "Circulated", "value": 2, "photo": "images/raw/EAEAAOSwqxZbb4tu.webp", "note": ""},
+ {"name": "Old British India Coin - 1944 2 Annas - Circulated", "country": "India (British)", "year": 1944, "metal": "Other", "grade": "Circulated", "value": 2, "photo": "images/raw/Lh8AAOSwNp1bujAp.webp", "note": ""},
+ {"name": "Old British India Coin - 1932 1/12 Anna - Brilliant Uncirculated", "country": "India (British)", "year": 1932, "metal": "Copper", "grade": "Uncirculated", "value": 5, "photo": "images/raw/ZQkAAOSw9NdXqm0x.webp", "note": ""},
+ {"name": "Old British India Coin - 1929 One Quarter Anna - Circulated", "country": "India (British)", "year": 1929, "metal": "Copper", "grade": "Circulated", "value": 2, "photo": "images/raw/xwAAAOSwRUdbuiu6.webp", "note": ""},
+ {"name": "Old British India Coin - 1942 1 Anna - Circulated, scratches, spot", "country": "India (British)", "year": 1942, "metal": "Copper", "grade": "Circulated", "value": 2, "photo": "images/raw/BDAAAOSwtAlbui8V.webp", "note": ""},
+ {"name": "1908 Indian Head $2.5 Dollar Quarter Eagle Gold Coin", "country": "USA", "year": 1908, "metal": "Gold", "grade": "Ungraded", "value": 348, "photo": "images/raw/lxAAAOSwX0db7bPe.webp", "note": ""}
+];
+let coins;
+try{coins=JSON.parse(localStorage.getItem('rawcoins1')||'null')}catch(e){}
+coins=coins||sample;
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('rawcoins1',JSON.stringify(coins))}catch(e){}};
+const cls=m=>m==='Silver'?'silver':m==='Copper'?'copper':'';
+const yr=y=>!y?'—':y<0?Math.abs(y)+' BC':y;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+  const q=$('search').value.toLowerCase(),mf=$('metalFilter').value,s=$('sort').value;
+  const list=coins.map((c,i)=>({...c,i})).filter(c=>(!mf||c.metal===mf)&&(c.name+c.country+yr(c.year)).toLowerCase().includes(q))
+    .sort((a,b)=>s==='year'?(a.year||9999)-(b.year||9999):s==='value'?b.value-a.value:a.country.localeCompare(b.country));
+  $('grid').innerHTML=list.map(c=>`<div class="card"><button class="del" title="Delete this listing" onclick="del(${c.i})">🗑 Delete</button><button class="edit" onclick="edit(${c.i})">✎ Edit</button>
+    ${c.photo?`<img src="${c.photo}" alt="${esc(c.name)}" onclick="zoom(${c.i})">`:`<div class="coin ${cls(c.metal)}">${esc(yr(c.year))}</div>`}<h3>${esc(c.name)}</h3>
+    <div class="meta">${esc(c.country)} · ${esc(c.metal)} · ${esc(c.grade)}</div>
+    ${c.note?`<p class="note">${esc(c.note)}</p>`:''}<span class="tag">~$${(+c.value||0).toLocaleString()}</span><br><button class="inq" onclick="inquire(${c.i})">Inquire about this coin</button>${SHOW_PAYPAL&&+c.value>0?`<a class="pp" target="_blank" rel="noopener" href="https://www.paypal.me/${PAYPAL_ME}/${(+c.value).toFixed(2)}USD">Buy with PayPal</a>`:''}</div>`).join('')||'<p>No coins match.</p>';
+  $('sCount').textContent=coins.length;
+  $('sCountries').textContent=new Set(coins.map(c=>c.country)).size;
+  $('sOldest').textContent=coins.length?yr(Math.min(...coins.map(c=>c.year).filter(Boolean))):'–';
+  $('sValue').textContent='$'+coins.reduce((a,c)=>a+(+c.value||0),0).toLocaleString();
+}
+function inquire(i){const c=coins[i];
+  document.querySelector('#contactForm [name=cmsg]').value="Hi, I'm interested in buying the "+c.name+" ("+c.grade+"). Is it available, and what's your price?";
+  location.hash='contact';document.querySelector('#contactForm [name=cname]').focus()}
+function zoom(i){const c=coins[i],lb=$('lb');lb.querySelector('img').src=c.photo;
+  lb.querySelector('.cap').textContent=c.name+' · '+c.grade;lb.classList.add('open')}
+function closeZoom(){$('lb').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
+function resetAll(){if(confirm('Restore the original collection? Your deletions and edits will be lost.')){try{localStorage.removeItem('rawcoins1')}catch(e){}location.reload()}}
+function del(i){if(confirm('Delete the listing "'+coins[i].name+'"? This removes it from this browser.')){coins.splice(i,1);if(editing!==null)endEdit();save();render()}}
+// Shrink photos so they fit in browser storage
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};
+  im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(file)})}
+$('form').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  delete f.photo;const file=$('photo').files[0];if(file)f.photo=await shrink(file);
+  f.year=+f.year;f.value=+f.value||0;
+  if(editing!==null){if(!f.photo&&coins[editing].photo)f.photo=coins[editing].photo;coins[editing]=f}else coins.push(f);
+  save();endEdit();render();location.hash='collection'});
+let editing=null;
+function edit(i){editing=i;const c=coins[i],el=$('form').elements;
+  ['name','country','year','metal','grade','value','note'].forEach(k=>el[k].value=c[k]??'');
+  $('submitBtn').textContent='Save changes';$('cancelBtn').style.display='';
+  document.querySelector('#add h2').textContent='Edit Coin'+(c.photo?' (choose a photo only to replace the current one)':'');
+  location.hash='add';el.name.focus()}
+function endEdit(){editing=null;$('form').reset();$('submitBtn').textContent='Add to collection';
+  $('cancelBtn').style.display='none';document.querySelector('#add h2').textContent='Add a Coin'}
+$('cancelBtn').addEventListener('click',endEdit);
+['search','metalFilter','sort'].forEach(id=>$(id).addEventListener('input',render));
+$('contactForm').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  location.href='mailto:your.email@example.com?subject='+encodeURIComponent('Message from '+f.cname)+'&body='+encodeURIComponent(f.cmsg+'\n\n'+f.cname+' ('+f.cemail+')')});
+$('yr').textContent=new Date().getFullYear();
+render();
+</script>
+</body>
+</html>

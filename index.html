@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Coin Collection</title>
+<style>
+  :root{--bg:#14110d;--panel:#1f1a14;--line:#3a3025;--text:#f1e8d8;--muted:#a89a82;--gold:#d4a537;--gold2:#f2d27a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+  a{color:var(--gold2)}
+  header.nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:rgba(20,17,13,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .logo{font-weight:bold;letter-spacing:.08em;color:var(--gold2)}
+  nav a{margin-left:22px;text-decoration:none;color:var(--muted);font-family:system-ui,sans-serif;font-size:.9rem}
+  nav a:hover{color:var(--gold2)}
+  .hero{text-align:center;padding:90px 5vw 70px;background:radial-gradient(circle at 50% 0,#3a2c12 0,transparent 60%)}
+  .hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:20px 0 10px}
+  .hero p{max-width:560px;margin:0 auto 26px;color:var(--muted);font-size:1.1rem}
+  .btn{display:inline-block;background:var(--gold);color:#1a1405;border:0;padding:11px 24px;border-radius:6px;font:600 .95rem system-ui,sans-serif;cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--gold2)}
+  .coin{border-radius:50%;display:grid;place-items:center;font-weight:bold;color:#3b2a05;background:radial-gradient(circle at 30% 25%,#fff3c0,var(--gold) 55%,#8a6410);box-shadow:inset 0 0 0 4px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.5)}
+  .coin.silver{background:radial-gradient(circle at 30% 25%,#fff,#c3c7cc 55%,#7b8087);color:#2b2e33}
+  .coin.copper{background:radial-gradient(circle at 30% 25%,#ffd9b8,#c0743a 55%,#6b3410);color:#3a1a05}
+  .hero .coin{width:110px;height:110px;margin:auto;font-size:2.6rem;animation:spin 8s ease-in-out infinite}
+  @keyframes spin{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
+  section{padding:60px 5vw;max-width:1200px;margin:auto}
+  h2{font-size:2rem;margin:0 0 24px;color:var(--gold2)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;text-align:center}
+  .stat b{display:block;font-size:2rem;color:var(--gold)}
+  .stat span{color:var(--muted);font:.85rem system-ui,sans-serif}
+  .tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  input,select,textarea{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:.95rem system-ui,sans-serif}
+  .tools input{flex:1;min-width:180px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;text-align:center;transition:.2s;position:relative}
+  .card:hover{transform:translateY(-4px);border-color:var(--gold)}
+  .card .coin{width:90px;height:90px;margin:0 auto 14px;font-size:1.3rem}
+  .card img{width:100%;height:190px;object-fit:contain;background:#0d0b08;border-radius:10px;margin:8px auto 14px;display:block;border:2px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:zoom-in}
+  .card h3{margin:0 0 4px}
+  .card .meta{color:var(--muted);font:.85rem system-ui,sans-serif}
+  .card .note{margin:10px 0 0;font-size:.9rem;color:#cdbfa6}
+  .tag{display:inline-block;margin-top:10px;padding:2px 10px;border:1px solid var(--gold);border-radius:99px;color:var(--gold2);font:.75rem system-ui,sans-serif}
+  .del{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted);font:.8rem system-ui,sans-serif;cursor:pointer}
+  .del:hover{color:#e66}
+  .inq{margin-top:12px;background:none;border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:6px 14px;font:.85rem system-ui,sans-serif;cursor:pointer}
+  .inq:hover{background:var(--gold);color:#1a1405}
+  #lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+  #lb.open{display:flex}
+  #lb img{max-width:100%;max-height:80vh;border-radius:8px;box-shadow:0 10px 40px #000}
+  #lb .cap{color:var(--text);font-family:system-ui,sans-serif;text-align:center}
+  #lb button{position:absolute;top:16px;right:20px;background:var(--gold);color:#1a1405;border:0;border-radius:6px;padding:8px 16px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+  .pp{display:inline-block;margin:12px 0 0 6px;background:#ffc439;color:#111;border-radius:6px;padding:7px 14px;font:600 .85rem system-ui,sans-serif;text-decoration:none}
+  .pp:hover{background:#f2ba36}
+  .edit{position:absolute;top:8px;left:10px;background:none;border:0;color:var(--muted);font:.8rem system-ui,sans-serif;cursor:pointer}
+  .edit:hover{color:var(--gold2)}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  form .wide{grid-column:1/-1}
+  .about p{max-width:700px;color:#cdbfa6}
+  .contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:760px){.contact-wrap{grid-template-columns:1fr}}
+  .contact-info{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .contact-info p{margin:0 0 14px;color:#cdbfa6}
+  .contact-info dt{color:var(--muted);font:.8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+  .contact-info dd{margin:0 0 14px}
+  #contactForm{grid-template-columns:1fr}
+  footer{text-align:center;padding:40px;color:var(--muted);font:.85rem system-ui,sans-serif;border-top:1px solid var(--line)}
+  body:not(.admin) .edit,body:not(.admin) .del,body:not(.admin) #add,body:not(.admin) .nav-add,body:not(.admin) .reset{display:none!important}
+  .admin-bar{display:none;background:var(--gold);color:#1a1405;text-align:center;padding:6px;font:600 .85rem system-ui,sans-serif}
+  body.admin .admin-bar{display:block}
+</style>
+</head>
+<body>
+<div class="admin-bar">Admin mode: edit, delete and add are visible only to you. <a href="?admin=off" style="color:#1a1405">Exit</a></div>
+<header class="nav">
+  <div class="logo">◉ MY COINS</div>
+  <nav><a href="#collection">Graded Coins</a><a href="raw.html">Non-Graded Coins</a><a class="nav-add" href="#add">Add a coin</a><a href="#about">About</a><a href="#contact">Reach Out</a></nav>
+</header>
+
+<div class="hero">
+  <div class="coin">$</div>
+  <h1>A Collector's Cabinet</h1>
+  <p>Small pieces of metal, big pieces of history. Browse my collection of coins from around the world.</p>
+  <a class="btn" href="#collection">View the collection</a>
+</div>
+
+<section>
+  <div class="stats">
+    <div class="stat"><b id="sCount">0</b><span>Coins</span></div>
+    <div class="stat"><b id="sCountries">0</b><span>Countries</span></div>
+    <div class="stat"><b id="sOldest">–</b><span>Oldest year</span></div>
+    <div class="stat"><b id="sValue">$0</b><span>Est. value</span></div>
+  </div>
+</section>
+
+<section id="collection">
+  <h2>The Collection</h2>
+  <div class="tools">
+    <input id="search" placeholder="Search by name, country or year…">
+    <select id="metalFilter"><option value="">All metals</option><option>Gold</option><option>Silver</option><option>Copper</option><option>Other</option></select>
+    <select id="sort"><option value="year">Sort: year</option><option value="country">Sort: country</option><option value="value">Sort: value</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="add">
+  <h2>Add a Coin</h2>
+  <form id="form">
+    <input name="name" placeholder="Coin name (e.g. Morgan Dollar)" required>
+    <input name="country" placeholder="Country" required>
+    <input name="year" type="number" placeholder="Year" required>
+    <select name="metal"><option>Gold</option><option>Silver</option><option>Copper</option><option>Other</option></select>
+    <select name="grade"><option>Good</option><option>Fine</option><option>Very Fine</option><option>Extremely Fine</option><option>About Uncirculated</option><option>Uncirculated</option><option>Circulated</option><option>Ungraded</option><option>NGC MS61</option><option>NGC MS62</option><option>NGC MS63</option><option>NGC MS64</option><option>NGC MS65</option><option>NGC MS66</option><option>NGC MS67</option><option>NGC MS68</option><option>NGC PF66</option><option>NGC PF67</option><option>NGC PF68</option><option>NGC PF70</option><option>PCGS MS61</option><option>PCGS MS62</option><option>PCGS MS63</option><option>PCGS MS64</option><option>PCGS MS65</option></select>
+    <input name="value" type="number" step="0.01" placeholder="Est. value ($)">
+    <label class="wide" style="color:var(--muted);font:.9rem system-ui,sans-serif">Photo (optional) <input id="photo" type="file" accept="image/*" style="margin-left:8px"></label>
+    <textarea class="wide" name="note" rows="2" placeholder="Notes (where you found it, story…)"></textarea>
+    <button class="btn wide" id="submitBtn" type="submit">Add to collection</button>
+    <button class="btn wide" id="cancelBtn" type="button" style="display:none;background:var(--line);color:var(--text)">Cancel edit</button>
+  </form>
+</section>
+
+<section id="about" class="about">
+  <h2>About This Hobby</h2>
+  <p>I started collecting coins as a kid, and I've been hooked on numismatics ever since. Every coin carries a story: who minted it, who spent it, and how it survived. Edit this paragraph in <code>index.html</code> to tell your own story.</p>
+</section>
+
+<section id="contact">
+  <h2>Reach Out</h2>
+  <div class="contact-wrap">
+    <div class="contact-info">
+      <p>Want to trade, ask about a coin, or just talk numismatics? Get in touch.</p>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:your.email@example.com">your.email@example.com</a></dd>
+        <dt>Location</dt><dd>City, Country</dd>
+        <dt>Social</dt><dd><a href="#">@your_handle</a> · <a href="#">Instagram</a> · <a href="#">Forum profile</a></dd>
+      </dl>
+    </div>
+    <form id="contactForm">
+      <input name="cname" placeholder="Your name" required>
+      <input name="cemail" type="email" placeholder="Your email" required>
+      <textarea name="cmsg" rows="4" placeholder="Your message" required></textarea>
+      <button class="btn" type="submit">Send message</button>
+    </form>
+  </div>
+</section>
+
+<div id="lb" onclick="if(event.target===this||event.target.tagName==='BUTTON')closeZoom()">
+  <button type="button">← Back to collection</button><img alt=""><div class="cap"></div>
+</div>
+
+<footer>© <span id="yr"></span> My Coin Collection · Changes are saved in this browser. <a class="reset" href="#" onclick="resetAll();return false">Reset collection</a></footer>
+
+<script>
+// Admin mode: open the page once with ?admin=on (turn off with ?admin=off)
+try{const q=new URLSearchParams(location.search).get('admin');if(q==='on')localStorage.setItem('admin','1');if(q==='off')localStorage.removeItem('admin');if(localStorage.getItem('admin'))document.body.classList.add('admin')}catch(e){}
+// Put your PayPal.me username here (paypal.me/<username>)
+const SHOW_PAYPAL=false; // set to true to show "Buy with PayPal" buttons
+const PAYPAL_ME='your-paypal-username';
+const sample=[
+ {name:'1887-C Victoria Empress One Rupee (Toned)',country:'India (British)',year:1887,metal:'Silver',grade:'PCGS MS62',value:250,photo:'images/india-rupee-1887.jpg',note:'Silver rupee with Queen Victoria, Empress of India. Graded MS62 by PCGS (Calcutta mint, 1887-C); lovely rainbow toning.'},
+ {name:'1835(C) William IV One Rupee',country:'India (British)',year:1835,metal:'Silver',grade:'NGC MS61',value:300,photo:'images/india-rupee-1835.jpg',note:'British India One Rupee, Calcutta mint. Unlisted Type C/IV, scarce. William IV. NGC MS61.'},
+ {name:'1877(C) Victoria Empress One Rupee',country:'India (British)',year:1877,metal:'Silver',grade:'NGC MS61',value:250,photo:'images/india-rupee-1877.jpg',note:'Silver rupee, Calcutta mint, Queen Victoria as Empress of India. NGC MS61. Front and back shown.'},
+ {"name": "British India Silver Rupee 1862 (B) MS-62 NGC Victoria S&W-4.67", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "NGC MS62", "value": 129, "photo": "images/ebay/L9AAAeSwtVppm8Ty.jpg", "note": ""},
+ {"name": "British India Silver Rupee 1862 (B) MS-62 NGC Victoria S&W-4.74", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "NGC MS62", "value": 172, "photo": "images/ebay/G_0AAeSwUfFpm8T0.jpg", "note": ""},
+ {"name": "1874 India British 2 Annas PCGS MS61 No Dot Silver Registry Coin Bombay Mint", "country": "India (British)", "year": 1874, "metal": "Silver", "grade": "PCGS MS61", "value": 223, "photo": "images/ebay/bmcAAOSwfzBiOgnl.jpg", "note": ""},
+ {"name": "1967 SMS Dime NGC MS68 Reverse Struck Thru Error", "country": "USA", "year": 1967, "metal": "Other", "grade": "NGC MS68", "value": 82, "photo": "images/ebay/nm8AAOSwQLtgmVBV.jpg", "note": ""},
+ {"name": "1912 British India 1 Rupee (B) Bombay mint NGC MS 63 King George", "country": "India (British)", "year": 1912, "metal": "Silver", "grade": "NGC MS63", "value": 106, "photo": "images/ebay/Y78AAOSwHTlghNf5.jpg", "note": ""},
+ {"name": "India-British George VI Silver 1940 (B) Rupee NGC MS61 Mint Luster KM# 556 (004)", "country": "India (British)", "year": 1940, "metal": "Silver", "grade": "NGC MS61", "value": 85, "photo": "images/ebay/eZ4AAOSwjyRgLdgm.jpg", "note": ""},
+ {"name": "India-British George VI Silver 1941 (B) Rupee NGC MS61 Mint Luster KM# 556 (020)", "country": "India (British)", "year": 1941, "metal": "Silver", "grade": "NGC MS61", "value": 78, "photo": "images/ebay/TYoAAOSwvClgLdSw.jpg", "note": ""},
+ {"name": "1944L British India Half rupee. NGC MS62", "country": "India (British)", "year": 1944, "metal": "Silver", "grade": "NGC MS62", "value": 95, "photo": "images/ebay/d9MAAOSwkdFfmcPX.jpg", "note": ""},
+ {"name": "India-British George VI 1945 (L) 1/2 Rupee NGC MS62 Lahore TOP GRADED KM# 552", "country": "India (British)", "year": 1945, "metal": "Silver", "grade": "NGC MS62", "value": 111, "photo": "images/ebay/9vkAAOSwHXxezdCI.jpg", "note": ""},
+ {"name": "1875-C NGC MS63 British India 2 Annas", "country": "India (British)", "year": 1875, "metal": "Silver", "grade": "NGC MS63", "value": 126, "photo": "images/ebay/oFMAAOSwg1lflQka.jpg", "note": ""},
+ {"name": "1881-C NGC MS62 British India 2 Annas", "country": "India (British)", "year": 1881, "metal": "Silver", "grade": "NGC MS62", "value": 234, "photo": "images/ebay/_jMAAOSwIqlflQkk.jpg", "note": ""},
+ {"name": "1982 Proof Like 10 Rupee Xi Asina Game NGC PF66 Rare India", "country": "India (Republic)", "year": 1982, "metal": "Other", "grade": "NGC PF66", "value": 73, "photo": "images/ebay/_EEAAOSwwt1fAQ4d.jpg", "note": ""},
+ {"name": "PORTUGAL 1898 500 Reis India Discovery Silver NGC Slabbed MS-63", "country": "Portuguese India", "year": 1898, "metal": "Silver", "grade": "NGC MS63", "value": 83, "photo": "images/ebay/8b4AAOSwajFe1SjQ.jpg", "note": ""},
+ {"name": "1962 Franklin Silver Half Dollar Proof NGC PF 67", "country": "USA", "year": 1962, "metal": "Silver", "grade": "NGC PF67", "value": 54, "photo": "images/ebay/xScAAOSw7gxeqF7s.jpg", "note": ""},
+ {"name": "1960 Franklin Silver Half Dollar Proof NGC PF 67", "country": "USA", "year": 1960, "metal": "Silver", "grade": "NGC PF67", "value": 47, "photo": "images/ebay/7YYAAOSwRB5eqF0k.jpg", "note": ""},
+ {"name": "1961 Franklin Silver Half Dollar Proof NGC PF 67", "country": "USA", "year": 1961, "metal": "Silver", "grade": "NGC PF67", "value": 47, "photo": "images/ebay/_VgAAOSwmoReqF3K.jpg", "note": ""},
+ {"name": "1963 Franklin Silver Half Dollar Proof NGC PF 68", "country": "USA", "year": 1963, "metal": "Silver", "grade": "NGC PF68", "value": 73, "photo": "images/ebay/pJcAAOSwvFteqGBP.jpg", "note": ""},
+ {"name": "2019 S 50C PF70/Enh Rev PF70 NGC Apollo Half Dollar 2-Coin Early Releases Set", "country": "USA", "year": 2019, "metal": "Other", "grade": "NGC PF70", "value": 129, "photo": "images/ebay/9U0AAOSwfSldQ0aU.jpg", "note": ""},
+ {"name": "India 1 Rupee, 1876C PCGS:MS62", "country": "India (British)", "year": 1876, "metal": "Silver", "grade": "PCGS MS62", "value": 271, "photo": "images/ebay/wdsAAOSwhI9eaEEO.jpg", "note": ""},
+ {"name": "1907 B India One Rupee Silver Coin NGC Certified MS62", "country": "India (British)", "year": 1907, "metal": "Silver", "grade": "NGC MS62", "value": 125, "photo": "images/ebay/_GIAAOSwmMpeNZfh.jpg", "note": ""},
+ {"name": "1909-B India British Rupee SM-7.46 PCGS MS62 Silver World Coin 17320", "country": "India (British)", "year": 1909, "metal": "Silver", "grade": "PCGS MS62", "value": 140, "photo": "images/ebay/zugAAOSwxKheWHOR.jpg", "note": ""},
+ {"name": "1909(C) India British Rupee SW-7.44 PCGS MS62 Silver World Coin 17324", "country": "India (British)", "year": 1909, "metal": "Silver", "grade": "PCGS MS62", "value": 147, "photo": "images/ebay/jmsAAOSwoVteVd7e.jpg", "note": ""},
+ {"name": "India 1960(C) 5 Paisa NGC MS-66", "country": "India (Republic)", "year": 1960, "metal": "Other", "grade": "NGC MS66", "value": 30, "photo": "images/ebay/UpAAAOSwqDheVfRc.jpg", "note": ""},
+ {"name": "India 1959(B) 5 Paisa NGC MS-67", "country": "India (Republic)", "year": 1959, "metal": "Other", "grade": "NGC MS67", "value": 30, "photo": "images/ebay/oFYAAOSw4ipeVfQN.jpg", "note": ""},
+ {"name": "India 1963(H) 5 Paisa NGC MS-66", "country": "India (Republic)", "year": 1963, "metal": "Other", "grade": "NGC MS66", "value": 33, "photo": "images/ebay/LAoAAOSweqpeVfQ7.jpg", "note": ""},
+ {"name": "India 1958(C) 10 Paisa NGC MS-65", "country": "India (Republic)", "year": 1958, "metal": "Other", "grade": "NGC MS65", "value": 30, "photo": "images/ebay/WdoAAOSwfmReVfR6.jpg", "note": ""},
+ {"name": "1951-B NGC MS64 India 1/4 Rupee", "country": "India (Republic)", "year": 1951, "metal": "Other", "grade": "NGC MS64", "value": 35, "photo": "images/ebay/UmIAAOSww_heUgLO.jpg", "note": ""},
+ {"name": "British India 1840 (B&C) 1/2 Rupee NGC MS-62 Sharp Bright Lustrous 1 Year Type", "country": "India (British)", "year": 1840, "metal": "Silver", "grade": "NGC MS62", "value": 270, "photo": "images/ebay/wRIAAOSwgPJeQIw7.jpg", "note": ""},
+ {"name": "India British 1905 C Rupee NGC MS62", "country": "India (British)", "year": 1905, "metal": "Silver", "grade": "NGC MS62", "value": 123, "photo": "images/ebay/XYsAAOSwl2BeIpBw.jpg", "note": ""},
+ {"name": "India: 1939(c) One-Quarter Rupee - PCGS MS63 - Scarce Brilliant Unc", "country": "India (British)", "year": 1939, "metal": "Silver", "grade": "PCGS MS63", "value": 34, "photo": "images/ebay/HvwAAOSwqMteH8Y0.jpg", "note": ""},
+ {"name": "India 1/4 Rupee 1916C NGC MS 62", "country": "India (British)", "year": 1916, "metal": "Silver", "grade": "NGC MS62", "value": 81, "photo": "images/ebay/QqUAAOSwLmBbyMVE.jpg", "note": ""},
+ {"name": "British India 1944B 2 Annas PCGS MS 64 Pop 1/0 Gem Bu", "country": "India (British)", "year": 1944, "metal": "Other", "grade": "PCGS MS64", "value": 35, "photo": "images/ebay/vewAAOSwjCxd6X7s.jpg", "note": ""},
+ {"name": "India 1932 (C) Calcutta 1/12 Anna George V Graded MS 64 Rb By NGC British", "country": "India (British)", "year": 1932, "metal": "Copper", "grade": "NGC MS64", "value": 23, "photo": "images/ebay/T3kAAOSw99Rd_RF4.jpg", "note": ""},
+ {"name": "India British 1903(C) 1/4 Rupee SW-7.78 PCGS MS-62", "country": "India (British)", "year": 1903, "metal": "Silver", "grade": "PCGS MS62", "value": 94, "photo": "images/ebay/VjIAAOSw5ahdatJE.jpg", "note": ""},
+ {"name": "India British 1904(C) 1/4 Rupee SW-7.80 PCGS MS-65", "country": "India (British)", "year": 1904, "metal": "Silver", "grade": "PCGS MS65", "value": 211, "photo": "images/ebay/qWAAAOSwwGNdatJ3.jpg", "note": ""},
+ {"name": "1848(C) India 1/12 Anna NGC Graded At MS-63 Brown Excellent Definition", "country": "India (British)", "year": 1848, "metal": "Copper", "grade": "NGC MS63", "value": 73, "photo": "images/ebay/ZxcAAOSw7xxcmDiI.jpg", "note": ""},
+ {"name": "1935 Portuguese INDIA - Silver Rupia - NGC MS63", "country": "Portuguese India", "year": 1935, "metal": "Silver", "grade": "NGC MS63", "value": 50, "photo": "images/ebay/uDcAAOSw2hVcmDQc.jpg", "note": ""},
+ {"name": "British India KG V 1911(B) Rupee NGC Graded MS 62", "country": "India (British)", "year": 1911, "metal": "Silver", "grade": "NGC MS62", "value": 155, "photo": "images/ebay/8eYAAOSwFoNcJuc5.jpg", "note": ""},
+ {"name": "British India Edward 1910(C) 2 Anna NGC Graded MS 64", "country": "India (British)", "year": 1910, "metal": "Copper", "grade": "NGC MS64", "value": 64, "photo": "images/ebay/_EUAAOSwdmxclrYh.jpg", "note": ""},
+ {"name": "British India KG V 1935(B) 2 Anna NGC Graded MS 63", "country": "India (British)", "year": 1935, "metal": "Copper", "grade": "NGC MS63", "value": 43, "photo": "images/ebay/5U0AAOSwLKhcQesM.jpg", "note": ""},
+ {"name": "1936(B) India 1 Anna NGC Graded At MS-64 Awesome Coin", "country": "India (British)", "year": 1936, "metal": "Copper", "grade": "NGC MS64", "value": 34, "photo": "images/ebay/7h0AAOSw35pclYt9.jpg", "note": ""},
+ {"name": "1918 B India Rupee NGC MS63 China Nepal Pakistan Burma Bhutan", "country": "India (British)", "year": 1918, "metal": "Silver", "grade": "NGC MS63", "value": 60, "photo": "images/ebay/bNYAAOSwKp1apwrT.jpg", "note": ""},
+ {"name": "1907-B NGC MS64 British India Anna", "country": "India (British)", "year": 1907, "metal": "Copper", "grade": "NGC MS64", "value": 308, "photo": "images/ebay/GS8AAOSwIz5cctS_.jpg", "note": ""},
+ {"name": "1926-C PCGS MS63 British India 1/4 Rupee", "country": "India (British)", "year": 1926, "metal": "Silver", "grade": "PCGS MS63", "value": 69, "photo": "images/ebay/mOwAAOSwgX9ccs7O.jpg", "note": ""},
+ {"name": "British India, 1939 BOMBAY Mint, 1/2 Rupee NGC MS 61 Silver, KM # 550 UNC Coin", "country": "India (British)", "year": 1939, "metal": "Silver", "grade": "NGC MS61", "value": 50, "photo": "images/ebay/aiMAAOSwBBRca7a6.jpg", "note": ""},
+ {"name": "India Republic 1982 10 Rupees NGC UNC MS 66 9th Asian Games Delhi Coin KM# 197", "country": "India (Republic)", "year": 1982, "metal": "Other", "grade": "NGC MS66", "value": 106, "photo": "images/ebay/Cm8AAOSwxy5ca8nN.jpg", "note": ""},
+ {"name": "British India Victoria Empress 1895(C) 1/2 Pice NGC Graded MS 63 RB", "country": "India (British)", "year": 1895, "metal": "Copper", "grade": "NGC MS63", "value": 90, "photo": "images/ebay/XJQAAOSwhdlbqCbG.jpg", "note": ""},
+ {"name": "British India Victoria Empress 1901(C) 1/4 Anna NGC Graded MS 63 RB", "country": "India (British)", "year": 1901, "metal": "Copper", "grade": "NGC MS63", "value": 76, "photo": "images/ebay/bqUAAOSw1AhbsT7f.jpg", "note": ""}
+];
+let coins;
+try{coins=JSON.parse(localStorage.getItem('coins3')||'null')}catch(e){}
+coins=coins||sample;
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('coins3',JSON.stringify(coins))}catch(e){}};
+const cls=m=>m==='Silver'?'silver':m==='Copper'?'copper':'';
+const yr=y=>!y?'—':y<0?Math.abs(y)+' BC':y;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+  const q=$('search').value.toLowerCase(),mf=$('metalFilter').value,s=$('sort').value;
+  const list=coins.map((c,i)=>({...c,i})).filter(c=>(!mf||c.metal===mf)&&(c.name+c.country+yr(c.year)).toLowerCase().includes(q))
+    .sort((a,b)=>s==='year'?(a.year||9999)-(b.year||9999):s==='value'?b.value-a.value:a.country.localeCompare(b.country));
+  $('grid').innerHTML=list.map(c=>`<div class="card"><button class="del" title="Delete this listing" onclick="del(${c.i})">🗑 Delete</button><button class="edit" onclick="edit(${c.i})">✎ Edit</button>
+    ${c.photo?`<img src="${c.photo}" alt="${esc(c.name)}" onclick="zoom(${c.i})">`:`<div class="coin ${cls(c.metal)}">${esc(yr(c.year))}</div>`}<h3>${esc(c.name)}</h3>
+    <div class="meta">${esc(c.country)} · ${esc(c.metal)} · ${esc(c.grade)}</div>
+    ${c.note?`<p class="note">${esc(c.note)}</p>`:''}<span class="tag">~$${(+c.value||0).toLocaleString()}</span><br><button class="inq" onclick="inquire(${c.i})">Inquire about this coin</button>${SHOW_PAYPAL&&+c.value>0?`<a class="pp" target="_blank" rel="noopener" href="https://www.paypal.me/${PAYPAL_ME}/${(+c.value).toFixed(2)}USD">Buy with PayPal</a>`:''}</div>`).join('')||'<p>No coins match.</p>';
+  $('sCount').textContent=coins.length;
+  $('sCountries').textContent=new Set(coins.map(c=>c.country)).size;
+  $('sOldest').textContent=coins.length?yr(Math.min(...coins.map(c=>c.year).filter(Boolean))):'–';
+  $('sValue').textContent='$'+coins.reduce((a,c)=>a+(+c.value||0),0).toLocaleString();
+}
+function inquire(i){const c=coins[i];
+  document.querySelector('#contactForm [name=cmsg]').value="Hi, I'm interested in buying the "+c.name+" ("+c.grade+"). Is it available, and what's your price?";
+  location.hash='contact';document.querySelector('#contactForm [name=cname]').focus()}
+function zoom(i){const c=coins[i],lb=$('lb');lb.querySelector('img').src=c.photo;
+  lb.querySelector('.cap').textContent=c.name+' · '+c.grade;lb.classList.add('open')}
+function closeZoom(){$('lb').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
+function resetAll(){if(confirm('Restore the original collection? Your deletions and edits will be lost.')){try{localStorage.removeItem('coins3')}catch(e){}location.reload()}}
+function del(i){if(confirm('Delete the listing "'+coins[i].name+'"? This removes it from this browser.')){coins.splice(i,1);if(editing!==null)endEdit();save();render()}}
+// Shrink photos so they fit in browser storage
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};
+  im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(file)})}
+$('form').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  delete f.photo;const file=$('photo').files[0];if(file)f.photo=await shrink(file);
+  f.year=+f.year;f.value=+f.value||0;
+  if(editing!==null){if(!f.photo&&coins[editing].photo)f.photo=coins[editing].photo;coins[editing]=f}else coins.push(f);
+  save();endEdit();render();location.hash='collection'});
+let editing=null;
+function edit(i){editing=i;const c=coins[i],el=$('form').elements;
+  ['name','country','year','metal','grade','value','note'].forEach(k=>el[k].value=c[k]??'');
+  $('submitBtn').textContent='Save changes';$('cancelBtn').style.display='';
+  document.querySelector('#add h2').textContent='Edit Coin'+(c.photo?' (choose a photo only to replace the current one)':'');
+  location.hash='add';el.name.focus()}
+function endEdit(){editing=null;$('form').reset();$('submitBtn').textContent='Add to collection';
+  $('cancelBtn').style.display='none';document.querySelector('#add h2').textContent='Add a Coin'}
+$('cancelBtn').addEventListener('click',endEdit);
+['search','metalFilter','sort'].forEach(id=>$(id).addEventListener('input',render));
+$('contactForm').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  location.href='mailto:your.email@example.com?subject='+encodeURIComponent('Message from '+f.cname)+'&body='+encodeURIComponent(f.cmsg+'\n\n'+f.cname+' ('+f.cemail+')')});
+$('yr').textContent=new Date().getFullYear();
+render();
+</script>
+</body>
+</html>
