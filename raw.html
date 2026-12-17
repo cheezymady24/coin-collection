@@ -130,7 +130,7 @@
     <div class="contact-info">
       <p>Want to trade, ask about a coin, or just talk numismatics? Get in touch.</p>
       <dl>
-        <dt>Email</dt><dd><a href="mailto:your.email@example.com">your.email@example.com</a></dd>
+        <dt>Email</dt><dd><a href="mailto:cheezymady24@gmail.com">cheezymady24@gmail.com</a></dd>
         <dt>Location</dt><dd>City, Country</dd>
         <dt>Social</dt><dd><a href="#">@your_handle</a> · <a href="#">Instagram</a> · <a href="#">Forum profile</a></dd>
       </dl>
@@ -311,7 +311,7 @@ function endEdit(){editing=null;$('form').reset();$('submitBtn').textContent='Ad
 $('cancelBtn').addEventListener('click',endEdit);
 ['search','metalFilter','sort'].forEach(id=>$(id).addEventListener('input',render));
 $('contactForm').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-  location.href='mailto:your.email@example.com?subject='+encodeURIComponent('Message from '+f.cname)+'&body='+encodeURIComponent(f.cmsg+'\n\n'+f.cname+' ('+f.cemail+')')});
+  location.href='mailto:cheezymady24@gmail.com?subject='+encodeURIComponent('Message from '+f.cname)+'&body='+encodeURIComponent(f.cmsg+'\n\n'+f.cname+' ('+f.cemail+')')});
 $('yr').textContent=new Date().getFullYear();
 render();
 </script>
