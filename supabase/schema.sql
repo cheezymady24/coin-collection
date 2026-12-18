@@ -32,6 +32,11 @@ create policy "Admin can update coins" on public.coins for update to authenticat
 create policy "Admin can delete coins" on public.coins for delete to authenticated
   using ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
 
+-- Table access (RLS policies above still decide who can do what)
+grant usage on schema public to anon, authenticated;
+grant select on public.coins to anon, authenticated;
+grant insert, update, delete on public.coins to authenticated;
+
 -- Photo storage (public bucket: anyone can view, only the admin can change)
 insert into storage.buckets (id, name, public) values ('coin-photos', 'coin-photos', true)
   on conflict (id) do nothing;
