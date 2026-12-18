@@ -10,7 +10,6 @@ create table if not exists public.coins (
   year int,
   metal text,
   grade text,
-  value numeric default 0,
   note text,
   photo text,
   created_at timestamptz not null default now()
@@ -75,3 +74,21 @@ create policy "Admin can delete settings" on public.settings for delete to authe
   using ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
 grant select on public.settings to anon, authenticated;
 grant insert, update, delete on public.settings to authenticated;
+
+-- Prices are admin-only: a separate table the public cannot read (the coins table is public).
+create table if not exists public.coin_prices (
+  coin_id uuid primary key references public.coins(id) on delete cascade,
+  paid numeric,
+  est_sell numeric
+);
+alter table public.coin_prices enable row level security;
+drop policy if exists "Admins read prices" on public.coin_prices;
+drop policy if exists "Admins insert prices" on public.coin_prices;
+drop policy if exists "Admins update prices" on public.coin_prices;
+drop policy if exists "Admins delete prices" on public.coin_prices;
+create policy "Admins read prices" on public.coin_prices for select to authenticated using ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+create policy "Admins insert prices" on public.coin_prices for insert to authenticated with check ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+create policy "Admins update prices" on public.coin_prices for update to authenticated using ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com')) with check ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+create policy "Admins delete prices" on public.coin_prices for delete to authenticated using ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+grant select, insert, update, delete on public.coin_prices to authenticated;
+revoke all on public.coin_prices from anon;

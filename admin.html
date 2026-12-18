@@ -141,7 +141,7 @@ async function importAll(){
           if(error)throw error;
           photo=sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
         }
-        out.push({page,name:r.name,country:r.country,year:r.year||null,metal:r.metal,grade:r.grade,value:r.value||0,note:r.note||'',photo});
+        out.push({page,name:r.name,country:r.country,year:r.year||null,metal:r.metal,grade:r.grade,note:r.note||'',photo});
         if((i+1)%20===0)log('  uploaded '+(i+1)+'/'+rows.length);
       }
       const {error}=await sb.from('coins').insert(out);

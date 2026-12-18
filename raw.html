@@ -42,6 +42,8 @@
   .card h3{margin:0 0 4px}
   .card .meta{color:var(--muted);font:.85rem system-ui,sans-serif}
   .card .note{margin:10px 0 0;font-size:.9rem;color:var(--soft,#cdbfa6)}
+  .price{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px;font:.8rem system-ui,sans-serif;color:var(--muted)}
+  .price b{color:var(--gold2)}
   .tag{display:inline-block;margin-top:10px;padding:2px 10px;border:1px solid var(--gold);border-radius:99px;color:var(--gold2);font:.75rem system-ui,sans-serif}
   .del{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted);font:.8rem system-ui,sans-serif;cursor:pointer}
   .del:hover{color:#e66}
@@ -67,7 +69,7 @@
   .contact-info dd{margin:0 0 14px}
   #contactForm{grid-template-columns:1fr}
   footer{text-align:center;padding:40px;color:var(--muted);font:.85rem system-ui,sans-serif;border-top:1px solid var(--line)}
-  body:not(.admin) .edit,body:not(.admin) .del,body:not(.admin) #add,body:not(.admin) .nav-add,body:not(.admin) .reset,body:not(.admin) .adminonly{display:none!important}
+  body:not(.admin) .edit,body:not(.admin) .del,body:not(.admin) #add,body:not(.admin) .nav-add,body:not(.admin) .reset,body:not(.admin) .price,body:not(.admin) .adminonly{display:none!important}
   .admin-bar{display:none;background:var(--gold);color:var(--on-gold,#1a1405);text-align:center;padding:6px;font:600 .85rem system-ui,sans-serif}
   body.admin .admin-bar{display:block}
   @media(max-width:640px){
@@ -100,7 +102,8 @@
     <div class="stat"><b id="sCount">0</b><span>Coins</span></div>
     <div class="stat"><b id="sCountries">0</b><span>Countries</span></div>
     <div class="stat"><b id="sOldest">–</b><span>Oldest year</span></div>
-    <div class="stat adminonly"><b id="sValue">$0</b><span>Est. value</span></div>
+    <div class="stat adminonly"><b id="sPaid">$0</b><span>Total paid</span></div>
+    <div class="stat adminonly"><b id="sValue">$0</b><span>Est. sell value</span></div>
   </div>
 </section>
 
@@ -109,7 +112,7 @@
   <div class="tools">
     <input id="search" placeholder="Search by name, country or year…">
     <select id="metalFilter"><option value="">All metals</option><option>Gold</option><option>Silver</option><option>Copper</option><option>Other</option></select>
-    <select id="sort"><option value="year">Sort: year</option><option value="country">Sort: country</option><option value="value">Sort: value</option></select>
+    <select id="sort"><option value="year">Sort: year</option><option value="country">Sort: country</option><option value="value">Sort: est. sell price</option></select>
   </div>
   <div class="grid" id="grid"></div>
 </section>
@@ -123,7 +126,8 @@
     <select name="metal"><option>Gold</option><option>Silver</option><option>Copper</option><option>Other</option></select>
     <input name="grade" list="grades" placeholder="Grade (e.g. NGC MS63, Fine)" required><datalist id="grades"><option>Good</option><option>Fine</option><option>Very Fine</option><option>Extremely Fine</option><option>About Uncirculated</option><option>Uncirculated</option><option>Circulated</option><option>Ungraded</option><option>NGC MS61</option><option>NGC MS62</option><option>NGC MS63</option><option>NGC MS64</option><option>NGC MS65</option><option>NGC MS66</option><option>NGC MS67</option><option>NGC MS68</option><option>NGC PF66</option><option>NGC PF67</option><option>NGC PF68</option><option>NGC PF70</option><option>PCGS MS61</option><option>PCGS MS62</option><option>PCGS MS63</option><option>PCGS MS64</option><option>PCGS MS65</option></datalist>
     <select name="page"><option value="graded">Show on: Graded Coins</option><option value="raw">Show on: Non-Graded Coins</option></select>
-    <input name="value" type="number" step="0.01" placeholder="Est. value ($)">
+    <input name="paid" type="number" step="0.01" min="0" placeholder="Price paid ($)">
+    <input name="est" type="number" step="0.01" min="0" placeholder="Est. sell price ($)">
     <label class="wide" style="color:var(--muted);font:.9rem system-ui,sans-serif">Photo (optional) <input id="photo" type="file" accept="image/*" style="margin-left:8px"></label>
     <textarea class="wide" name="note" rows="2" placeholder="Notes (where you found it, story…)"></textarea>
     <button class="btn wide" id="submitBtn" type="submit">Add to collection</button>
