@@ -65,7 +65,7 @@
   .contact-info dd{margin:0 0 14px}
   #contactForm{grid-template-columns:1fr}
   footer{text-align:center;padding:40px;color:var(--muted);font:.85rem system-ui,sans-serif;border-top:1px solid var(--line)}
-  body:not(.admin) .edit,body:not(.admin) .del,body:not(.admin) #add,body:not(.admin) .nav-add,body:not(.admin) .reset{display:none!important}
+  body:not(.admin) .edit,body:not(.admin) .del,body:not(.admin) #add,body:not(.admin) .nav-add,body:not(.admin) .reset,body:not(.admin) .adminonly{display:none!important}
   .admin-bar{display:none;background:var(--gold);color:#1a1405;text-align:center;padding:6px;font:600 .85rem system-ui,sans-serif}
   body.admin .admin-bar{display:block}
 </style>
@@ -89,7 +89,7 @@
     <div class="stat"><b id="sCount">0</b><span>Coins</span></div>
     <div class="stat"><b id="sCountries">0</b><span>Countries</span></div>
     <div class="stat"><b id="sOldest">–</b><span>Oldest year</span></div>
-    <div class="stat"><b id="sValue">$0</b><span>Est. value</span></div>
+    <div class="stat adminonly"><b id="sValue">$0</b><span>Est. value</span></div>
   </div>
 </section>
 
@@ -146,7 +146,7 @@
   <button type="button">← Back to collection</button><img alt=""><div class="cap"></div>
 </div>
 
-<footer>© <span id="yr"></span> My Coin Collection · Changes are saved in this browser. <a class="reset" href="#" onclick="resetAll();return false">Reset collection</a></footer>
+<footer>© <span id="yr"></span> My Coin Collection <a class="reset" href="#" onclick="resetAll();return false">Reset collection</a></footer>
 
 <script>
 // Admin mode: open the page once with ?admin=on (turn off with ?admin=off)
