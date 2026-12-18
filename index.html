@@ -70,8 +70,8 @@
   body.admin .admin-bar{display:block}
 </style>
 </head>
-<body>
-<div class="admin-bar">Admin mode: edit, delete and add are visible only to you. <a href="?admin=off" style="color:#1a1405">Exit</a></div>
+<body data-page="graded">
+<div class="admin-bar">Logged in as admin <span id="adminNote"></span> · <a href="#" id="logout" style="color:#1a1405">Log out</a></div>
 <header class="nav">
   <div class="logo">◉ MADY'S COIN COLLECTION</div>
   <nav><a href="#collection">Graded Coins</a><a href="raw.html">Non-Graded Coins</a><a class="nav-add" href="#add">Add a coin</a><a href="#about">About</a><a href="#contact">Reach Out</a></nav>
@@ -110,7 +110,8 @@
     <input name="country" placeholder="Country" required>
     <input name="year" type="number" placeholder="Year" required>
     <select name="metal"><option>Gold</option><option>Silver</option><option>Copper</option><option>Other</option></select>
-    <select name="grade"><option>Good</option><option>Fine</option><option>Very Fine</option><option>Extremely Fine</option><option>About Uncirculated</option><option>Uncirculated</option><option>Circulated</option><option>Ungraded</option><option>NGC MS61</option><option>NGC MS62</option><option>NGC MS63</option><option>NGC MS64</option><option>NGC MS65</option><option>NGC MS66</option><option>NGC MS67</option><option>NGC MS68</option><option>NGC PF66</option><option>NGC PF67</option><option>NGC PF68</option><option>NGC PF70</option><option>PCGS MS61</option><option>PCGS MS62</option><option>PCGS MS63</option><option>PCGS MS64</option><option>PCGS MS65</option></select>
+    <input name="grade" list="grades" placeholder="Grade (e.g. NGC MS63, Fine)" required><datalist id="grades"><option>Good</option><option>Fine</option><option>Very Fine</option><option>Extremely Fine</option><option>About Uncirculated</option><option>Uncirculated</option><option>Circulated</option><option>Ungraded</option><option>NGC MS61</option><option>NGC MS62</option><option>NGC MS63</option><option>NGC MS64</option><option>NGC MS65</option><option>NGC MS66</option><option>NGC MS67</option><option>NGC MS68</option><option>NGC PF66</option><option>NGC PF67</option><option>NGC PF68</option><option>NGC PF70</option><option>PCGS MS61</option><option>PCGS MS62</option><option>PCGS MS63</option><option>PCGS MS64</option><option>PCGS MS65</option></datalist>
+    <select name="page"><option value="graded">Show on: Graded Coins</option><option value="raw">Show on: Non-Graded Coins</option></select>
     <input name="value" type="number" step="0.01" placeholder="Est. value ($)">
     <label class="wide" style="color:var(--muted);font:.9rem system-ui,sans-serif">Photo (optional) <input id="photo" type="file" accept="image/*" style="margin-left:8px"></label>
     <textarea class="wide" name="note" rows="2" placeholder="Notes (where you found it, story…)"></textarea>
@@ -146,121 +147,10 @@
   <button type="button">← Back to collection</button><img alt=""><div class="cap"></div>
 </div>
 
-<footer>© <span id="yr"></span> My Coin Collection <a class="reset" href="#" onclick="resetAll();return false">Reset collection</a></footer>
+<footer>© <span id="yr"></span> My Coin Collection · <a href="admin.html" style="color:inherit">Admin</a></footer>
 
-<script>
-// Admin mode: open the page once with ?admin=on (turn off with ?admin=off)
-try{const q=new URLSearchParams(location.search).get('admin');if(q==='on')localStorage.setItem('admin','1');if(q==='off')localStorage.removeItem('admin');if(localStorage.getItem('admin'))document.body.classList.add('admin')}catch(e){}
-// Put your PayPal.me username here (paypal.me/<username>)
-const SHOW_PAYPAL=false; // set to true to show "Buy with PayPal" buttons
-const PAYPAL_ME='your-paypal-username';
-const sample=[
- {name:'1887-C Victoria Empress One Rupee (Toned)',country:'India (British)',year:1887,metal:'Silver',grade:'PCGS MS62',value:250,photo:'images/india-rupee-1887.jpg',note:'Silver rupee with Queen Victoria, Empress of India. Graded MS62 by PCGS (Calcutta mint, 1887-C); lovely rainbow toning.'},
- {name:'1835(C) William IV One Rupee',country:'India (British)',year:1835,metal:'Silver',grade:'NGC MS61',value:300,photo:'images/india-rupee-1835.jpg',note:'British India One Rupee, Calcutta mint. Unlisted Type C/IV, scarce. William IV. NGC MS61.'},
- {name:'1877(C) Victoria Empress One Rupee',country:'India (British)',year:1877,metal:'Silver',grade:'NGC MS61',value:250,photo:'images/india-rupee-1877.jpg',note:'Silver rupee, Calcutta mint, Queen Victoria as Empress of India. NGC MS61. Front and back shown.'},
- {"name": "British India Silver Rupee 1862 (B) MS-62 NGC Victoria S&W-4.67", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "NGC MS62", "value": 129, "photo": "images/ebay/L9AAAeSwtVppm8Ty.jpg", "note": ""},
- {"name": "British India Silver Rupee 1862 (B) MS-62 NGC Victoria S&W-4.74", "country": "India (British)", "year": 1862, "metal": "Silver", "grade": "NGC MS62", "value": 172, "photo": "images/ebay/G_0AAeSwUfFpm8T0.jpg", "note": ""},
- {"name": "1874 India British 2 Annas PCGS MS61 No Dot Silver Registry Coin Bombay Mint", "country": "India (British)", "year": 1874, "metal": "Silver", "grade": "PCGS MS61", "value": 223, "photo": "images/ebay/bmcAAOSwfzBiOgnl.jpg", "note": ""},
- {"name": "1967 SMS Dime NGC MS68 Reverse Struck Thru Error", "country": "USA", "year": 1967, "metal": "Other", "grade": "NGC MS68", "value": 82, "photo": "images/ebay/nm8AAOSwQLtgmVBV.jpg", "note": ""},
- {"name": "1912 British India 1 Rupee (B) Bombay mint NGC MS 63 King George", "country": "India (British)", "year": 1912, "metal": "Silver", "grade": "NGC MS63", "value": 106, "photo": "images/ebay/Y78AAOSwHTlghNf5.jpg", "note": ""},
- {"name": "India-British George VI Silver 1940 (B) Rupee NGC MS61 Mint Luster KM# 556 (004)", "country": "India (British)", "year": 1940, "metal": "Silver", "grade": "NGC MS61", "value": 85, "photo": "images/ebay/eZ4AAOSwjyRgLdgm.jpg", "note": ""},
- {"name": "India-British George VI Silver 1941 (B) Rupee NGC MS61 Mint Luster KM# 556 (020)", "country": "India (British)", "year": 1941, "metal": "Silver", "grade": "NGC MS61", "value": 78, "photo": "images/ebay/TYoAAOSwvClgLdSw.jpg", "note": ""},
- {"name": "1944L British India Half rupee. NGC MS62", "country": "India (British)", "year": 1944, "metal": "Silver", "grade": "NGC MS62", "value": 95, "photo": "images/ebay/d9MAAOSwkdFfmcPX.jpg", "note": ""},
- {"name": "India-British George VI 1945 (L) 1/2 Rupee NGC MS62 Lahore TOP GRADED KM# 552", "country": "India (British)", "year": 1945, "metal": "Silver", "grade": "NGC MS62", "value": 111, "photo": "images/ebay/9vkAAOSwHXxezdCI.jpg", "note": ""},
- {"name": "1875-C NGC MS63 British India 2 Annas", "country": "India (British)", "year": 1875, "metal": "Silver", "grade": "NGC MS63", "value": 126, "photo": "images/ebay/oFMAAOSwg1lflQka.jpg", "note": ""},
- {"name": "1881-C NGC MS62 British India 2 Annas", "country": "India (British)", "year": 1881, "metal": "Silver", "grade": "NGC MS62", "value": 234, "photo": "images/ebay/_jMAAOSwIqlflQkk.jpg", "note": ""},
- {"name": "1982 Proof Like 10 Rupee Xi Asina Game NGC PF66 Rare India", "country": "India (Republic)", "year": 1982, "metal": "Other", "grade": "NGC PF66", "value": 73, "photo": "images/ebay/_EEAAOSwwt1fAQ4d.jpg", "note": ""},
- {"name": "PORTUGAL 1898 500 Reis India Discovery Silver NGC Slabbed MS-63", "country": "Portuguese India", "year": 1898, "metal": "Silver", "grade": "NGC MS63", "value": 83, "photo": "images/ebay/8b4AAOSwajFe1SjQ.jpg", "note": ""},
- {"name": "1962 Franklin Silver Half Dollar Proof NGC PF 67", "country": "USA", "year": 1962, "metal": "Silver", "grade": "NGC PF67", "value": 54, "photo": "images/ebay/xScAAOSw7gxeqF7s.jpg", "note": ""},
- {"name": "1960 Franklin Silver Half Dollar Proof NGC PF 67", "country": "USA", "year": 1960, "metal": "Silver", "grade": "NGC PF67", "value": 47, "photo": "images/ebay/7YYAAOSwRB5eqF0k.jpg", "note": ""},
- {"name": "1961 Franklin Silver Half Dollar Proof NGC PF 67", "country": "USA", "year": 1961, "metal": "Silver", "grade": "NGC PF67", "value": 47, "photo": "images/ebay/_VgAAOSwmoReqF3K.jpg", "note": ""},
- {"name": "1963 Franklin Silver Half Dollar Proof NGC PF 68", "country": "USA", "year": 1963, "metal": "Silver", "grade": "NGC PF68", "value": 73, "photo": "images/ebay/pJcAAOSwvFteqGBP.jpg", "note": ""},
- {"name": "2019 S 50C PF70/Enh Rev PF70 NGC Apollo Half Dollar 2-Coin Early Releases Set", "country": "USA", "year": 2019, "metal": "Other", "grade": "NGC PF70", "value": 129, "photo": "images/ebay/9U0AAOSwfSldQ0aU.jpg", "note": ""},
- {"name": "India 1 Rupee, 1876C PCGS:MS62", "country": "India (British)", "year": 1876, "metal": "Silver", "grade": "PCGS MS62", "value": 271, "photo": "images/ebay/wdsAAOSwhI9eaEEO.jpg", "note": ""},
- {"name": "1907 B India One Rupee Silver Coin NGC Certified MS62", "country": "India (British)", "year": 1907, "metal": "Silver", "grade": "NGC MS62", "value": 125, "photo": "images/ebay/_GIAAOSwmMpeNZfh.jpg", "note": ""},
- {"name": "1909-B India British Rupee SM-7.46 PCGS MS62 Silver World Coin 17320", "country": "India (British)", "year": 1909, "metal": "Silver", "grade": "PCGS MS62", "value": 140, "photo": "images/ebay/zugAAOSwxKheWHOR.jpg", "note": ""},
- {"name": "1909(C) India British Rupee SW-7.44 PCGS MS62 Silver World Coin 17324", "country": "India (British)", "year": 1909, "metal": "Silver", "grade": "PCGS MS62", "value": 147, "photo": "images/ebay/jmsAAOSwoVteVd7e.jpg", "note": ""},
- {"name": "India 1960(C) 5 Paisa NGC MS-66", "country": "India (Republic)", "year": 1960, "metal": "Other", "grade": "NGC MS66", "value": 30, "photo": "images/ebay/UpAAAOSwqDheVfRc.jpg", "note": ""},
- {"name": "India 1959(B) 5 Paisa NGC MS-67", "country": "India (Republic)", "year": 1959, "metal": "Other", "grade": "NGC MS67", "value": 30, "photo": "images/ebay/oFYAAOSw4ipeVfQN.jpg", "note": ""},
- {"name": "India 1963(H) 5 Paisa NGC MS-66", "country": "India (Republic)", "year": 1963, "metal": "Other", "grade": "NGC MS66", "value": 33, "photo": "images/ebay/LAoAAOSweqpeVfQ7.jpg", "note": ""},
- {"name": "India 1958(C) 10 Paisa NGC MS-65", "country": "India (Republic)", "year": 1958, "metal": "Other", "grade": "NGC MS65", "value": 30, "photo": "images/ebay/WdoAAOSwfmReVfR6.jpg", "note": ""},
- {"name": "1951-B NGC MS64 India 1/4 Rupee", "country": "India (Republic)", "year": 1951, "metal": "Other", "grade": "NGC MS64", "value": 35, "photo": "images/ebay/UmIAAOSww_heUgLO.jpg", "note": ""},
- {"name": "British India 1840 (B&C) 1/2 Rupee NGC MS-62 Sharp Bright Lustrous 1 Year Type", "country": "India (British)", "year": 1840, "metal": "Silver", "grade": "NGC MS62", "value": 270, "photo": "images/ebay/wRIAAOSwgPJeQIw7.jpg", "note": ""},
- {"name": "India British 1905 C Rupee NGC MS62", "country": "India (British)", "year": 1905, "metal": "Silver", "grade": "NGC MS62", "value": 123, "photo": "images/ebay/XYsAAOSwl2BeIpBw.jpg", "note": ""},
- {"name": "India: 1939(c) One-Quarter Rupee - PCGS MS63 - Scarce Brilliant Unc", "country": "India (British)", "year": 1939, "metal": "Silver", "grade": "PCGS MS63", "value": 34, "photo": "images/ebay/HvwAAOSwqMteH8Y0.jpg", "note": ""},
- {"name": "India 1/4 Rupee 1916C NGC MS 62", "country": "India (British)", "year": 1916, "metal": "Silver", "grade": "NGC MS62", "value": 81, "photo": "images/ebay/QqUAAOSwLmBbyMVE.jpg", "note": ""},
- {"name": "British India 1944B 2 Annas PCGS MS 64 Pop 1/0 Gem Bu", "country": "India (British)", "year": 1944, "metal": "Other", "grade": "PCGS MS64", "value": 35, "photo": "images/ebay/vewAAOSwjCxd6X7s.jpg", "note": ""},
- {"name": "India 1932 (C) Calcutta 1/12 Anna George V Graded MS 64 Rb By NGC British", "country": "India (British)", "year": 1932, "metal": "Copper", "grade": "NGC MS64", "value": 23, "photo": "images/ebay/T3kAAOSw99Rd_RF4.jpg", "note": ""},
- {"name": "India British 1903(C) 1/4 Rupee SW-7.78 PCGS MS-62", "country": "India (British)", "year": 1903, "metal": "Silver", "grade": "PCGS MS62", "value": 94, "photo": "images/ebay/VjIAAOSw5ahdatJE.jpg", "note": ""},
- {"name": "India British 1904(C) 1/4 Rupee SW-7.80 PCGS MS-65", "country": "India (British)", "year": 1904, "metal": "Silver", "grade": "PCGS MS65", "value": 211, "photo": "images/ebay/qWAAAOSwwGNdatJ3.jpg", "note": ""},
- {"name": "1848(C) India 1/12 Anna NGC Graded At MS-63 Brown Excellent Definition", "country": "India (British)", "year": 1848, "metal": "Copper", "grade": "NGC MS63", "value": 73, "photo": "images/ebay/ZxcAAOSw7xxcmDiI.jpg", "note": ""},
- {"name": "1935 Portuguese INDIA - Silver Rupia - NGC MS63", "country": "Portuguese India", "year": 1935, "metal": "Silver", "grade": "NGC MS63", "value": 50, "photo": "images/ebay/uDcAAOSw2hVcmDQc.jpg", "note": ""},
- {"name": "British India KG V 1911(B) Rupee NGC Graded MS 62", "country": "India (British)", "year": 1911, "metal": "Silver", "grade": "NGC MS62", "value": 155, "photo": "images/ebay/8eYAAOSwFoNcJuc5.jpg", "note": ""},
- {"name": "British India Edward 1910(C) 2 Anna NGC Graded MS 64", "country": "India (British)", "year": 1910, "metal": "Copper", "grade": "NGC MS64", "value": 64, "photo": "images/ebay/_EUAAOSwdmxclrYh.jpg", "note": ""},
- {"name": "British India KG V 1935(B) 2 Anna NGC Graded MS 63", "country": "India (British)", "year": 1935, "metal": "Copper", "grade": "NGC MS63", "value": 43, "photo": "images/ebay/5U0AAOSwLKhcQesM.jpg", "note": ""},
- {"name": "1936(B) India 1 Anna NGC Graded At MS-64 Awesome Coin", "country": "India (British)", "year": 1936, "metal": "Copper", "grade": "NGC MS64", "value": 34, "photo": "images/ebay/7h0AAOSw35pclYt9.jpg", "note": ""},
- {"name": "1918 B India Rupee NGC MS63 China Nepal Pakistan Burma Bhutan", "country": "India (British)", "year": 1918, "metal": "Silver", "grade": "NGC MS63", "value": 60, "photo": "images/ebay/bNYAAOSwKp1apwrT.jpg", "note": ""},
- {"name": "1907-B NGC MS64 British India Anna", "country": "India (British)", "year": 1907, "metal": "Copper", "grade": "NGC MS64", "value": 308, "photo": "images/ebay/GS8AAOSwIz5cctS_.jpg", "note": ""},
- {"name": "1926-C PCGS MS63 British India 1/4 Rupee", "country": "India (British)", "year": 1926, "metal": "Silver", "grade": "PCGS MS63", "value": 69, "photo": "images/ebay/mOwAAOSwgX9ccs7O.jpg", "note": ""},
- {"name": "British India, 1939 BOMBAY Mint, 1/2 Rupee NGC MS 61 Silver, KM # 550 UNC Coin", "country": "India (British)", "year": 1939, "metal": "Silver", "grade": "NGC MS61", "value": 50, "photo": "images/ebay/aiMAAOSwBBRca7a6.jpg", "note": ""},
- {"name": "India Republic 1982 10 Rupees NGC UNC MS 66 9th Asian Games Delhi Coin KM# 197", "country": "India (Republic)", "year": 1982, "metal": "Other", "grade": "NGC MS66", "value": 106, "photo": "images/ebay/Cm8AAOSwxy5ca8nN.jpg", "note": ""},
- {"name": "British India Victoria Empress 1895(C) 1/2 Pice NGC Graded MS 63 RB", "country": "India (British)", "year": 1895, "metal": "Copper", "grade": "NGC MS63", "value": 90, "photo": "images/ebay/XJQAAOSwhdlbqCbG.jpg", "note": ""},
- {"name": "British India Victoria Empress 1901(C) 1/4 Anna NGC Graded MS 63 RB", "country": "India (British)", "year": 1901, "metal": "Copper", "grade": "NGC MS63", "value": 76, "photo": "images/ebay/bqUAAOSw1AhbsT7f.jpg", "note": ""}
-];
-let coins;
-try{coins=JSON.parse(localStorage.getItem('coins3')||'null')}catch(e){}
-coins=coins||sample;
-const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem('coins3',JSON.stringify(coins))}catch(e){}};
-const cls=m=>m==='Silver'?'silver':m==='Copper'?'copper':'';
-const yr=y=>!y?'—':y<0?Math.abs(y)+' BC':y;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function render(){
-  const q=$('search').value.toLowerCase(),mf=$('metalFilter').value,s=$('sort').value;
-  const list=coins.map((c,i)=>({...c,i})).filter(c=>(!mf||c.metal===mf)&&(c.name+c.country+yr(c.year)).toLowerCase().includes(q))
-    .sort((a,b)=>s==='year'?(a.year||9999)-(b.year||9999):s==='value'?b.value-a.value:a.country.localeCompare(b.country));
-  $('grid').innerHTML=list.map(c=>`<div class="card"><button class="del" title="Delete this listing" onclick="del(${c.i})">🗑 Delete</button><button class="edit" onclick="edit(${c.i})">✎ Edit</button>
-    ${c.photo?`<img src="${c.photo}" alt="${esc(c.name)}" onclick="zoom(${c.i})">`:`<div class="coin ${cls(c.metal)}">${esc(yr(c.year))}</div>`}<h3>${esc(c.name)}</h3>
-    <div class="meta">${esc(c.country)} · ${esc(c.metal)} · ${esc(c.grade)}</div>
-    ${c.note?`<p class="note">${esc(c.note)}</p>`:''}<span class="tag">~$${(+c.value||0).toLocaleString()}</span><br><button class="inq" onclick="inquire(${c.i})">Inquire about this coin</button>${SHOW_PAYPAL&&+c.value>0?`<a class="pp" target="_blank" rel="noopener" href="https://www.paypal.me/${PAYPAL_ME}/${(+c.value).toFixed(2)}USD">Buy with PayPal</a>`:''}</div>`).join('')||'<p>No coins match.</p>';
-  $('sCount').textContent=coins.length;
-  $('sCountries').textContent=new Set(coins.map(c=>c.country)).size;
-  $('sOldest').textContent=coins.length?yr(Math.min(...coins.map(c=>c.year).filter(Boolean))):'–';
-  $('sValue').textContent='$'+coins.reduce((a,c)=>a+(+c.value||0),0).toLocaleString();
-}
-function inquire(i){const c=coins[i];
-  document.querySelector('#contactForm [name=cmsg]').value="Hi, I'm interested in buying the "+c.name+" ("+c.grade+"). Is it available, and what's your price?";
-  location.hash='contact';document.querySelector('#contactForm [name=cname]').focus()}
-function zoom(i){const c=coins[i],lb=$('lb');lb.querySelector('img').src=c.photo;
-  lb.querySelector('.cap').textContent=c.name+' · '+c.grade;lb.classList.add('open')}
-function closeZoom(){$('lb').classList.remove('open')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
-function resetAll(){if(confirm('Restore the original collection? Your deletions and edits will be lost.')){try{localStorage.removeItem('coins3')}catch(e){}location.reload()}}
-function del(i){if(confirm('Delete the listing "'+coins[i].name+'"? This removes it from this browser.')){coins.splice(i,1);if(editing!==null)endEdit();save();render()}}
-// Shrink photos so they fit in browser storage
-function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
-  const s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');
-  c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};
-  im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(file)})}
-$('form').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-  delete f.photo;const file=$('photo').files[0];if(file)f.photo=await shrink(file);
-  f.year=+f.year;f.value=+f.value||0;
-  if(editing!==null){if(!f.photo&&coins[editing].photo)f.photo=coins[editing].photo;coins[editing]=f}else coins.push(f);
-  save();endEdit();render();location.hash='collection'});
-let editing=null;
-function edit(i){editing=i;const c=coins[i],el=$('form').elements;
-  ['name','country','year','metal','grade','value','note'].forEach(k=>el[k].value=c[k]??'');
-  $('submitBtn').textContent='Save changes';$('cancelBtn').style.display='';
-  document.querySelector('#add h2').textContent='Edit Coin'+(c.photo?' (choose a photo only to replace the current one)':'');
-  location.hash='add';el.name.focus()}
-function endEdit(){editing=null;$('form').reset();$('submitBtn').textContent='Add to collection';
-  $('cancelBtn').style.display='none';document.querySelector('#add h2').textContent='Add a Coin'}
-$('cancelBtn').addEventListener('click',endEdit);
-['search','metalFilter','sort'].forEach(id=>$(id).addEventListener('input',render));
-$('contactForm').addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
-  location.href='mailto:cheezymady24@gmail.com?subject='+encodeURIComponent('Message from '+f.cname)+'&body='+encodeURIComponent(f.cmsg+'\n\n'+f.cname+' ('+f.cemail+')')});
-$('yr').textContent=new Date().getFullYear();
-render();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

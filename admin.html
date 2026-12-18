@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | My Coin Collection</title>
+<style>
+  :root{--bg:#14110d;--panel:#1f1a14;--line:#3a3025;--text:#f1e8d8;--muted:#a89a82;--gold:#d4a537;--gold2:#f2d27a}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:20px}
+  .box{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
+  h1{margin:0 0 6px;font:bold 1.4rem Georgia,serif;color:var(--gold2)}
+  p{color:var(--muted);margin:0 0 18px;font-size:.9rem}
+  input{width:100%;margin-bottom:12px;background:#14110d;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:11px 12px;font:1rem system-ui,sans-serif}
+  button,.btn{display:block;width:100%;margin-top:10px;background:var(--gold);color:#1a1405;border:0;border-radius:6px;padding:11px;font:600 .95rem system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+  button.sec,.btn.sec{background:var(--line);color:var(--text)}
+  button:disabled{opacity:.6;cursor:wait}
+  #msg{margin-top:14px;font-size:.85rem;color:#e8a0a0;white-space:pre-wrap}
+  #log{margin-top:14px;font-size:.8rem;color:var(--muted);max-height:180px;overflow:auto;white-space:pre-wrap}
+  .hide{display:none}
+  a.back{display:block;text-align:center;margin-top:16px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Admin</h1>
+
+  <div id="notConfigured" class="hide">
+    <p>The database isn't connected yet. Fill in <code>config.js</code> with your Supabase project URL and anon key first (see SETUP.md).</p>
+  </div>
+
+  <form id="loginForm" class="hide">
+    <p>Sign in to add, edit and delete coins on the live site.</p>
+    <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit" id="loginBtn">Sign in</button>
+  </form>
+
+  <div id="panel" class="hide">
+    <p>Signed in as <b id="who"></b>.</p>
+    <a class="btn" href="index.html">Go to the site</a>
+    <button class="sec" id="importBtn" type="button">Import existing coins into the database</button>
+    <button class="sec" id="backupBtn" type="button">Download a backup (JSON)</button>
+    <button class="sec" id="logoutBtn" type="button">Log out</button>
+  </div>
+  <div id="msg"></div>
+  <div id="log" class="hide"></div>
+  <a class="back" href="index.html">← Back to the site</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const cfg=window.COIN_CONFIG||{};
+const ok=cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&!/^YOUR_/.test(cfg.SUPABASE_URL)&&window.supabase;
+const $=id=>document.getElementById(id);
+const BUCKET='coin-photos';
+let sb;
+function say(t){$('msg').textContent=t||''}
+function log(t){const l=$('log');l.classList.remove('hide');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight}
+async function show(){
+  const {data}=await sb.auth.getSession();
+  const s=data.session;
+  $('loginForm').classList.toggle('hide',!!s);
+  $('panel').classList.toggle('hide',!s);
+  if(s)$('who').textContent=s.user.email;
+}
+if(!ok){$('notConfigured').classList.remove('hide')}
+else{
+  sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+  show();
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();say('');$('loginBtn').disabled=true;
+    const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    $('loginBtn').disabled=false;
+    if(error)return say('Sign-in failed: '+error.message);
+    location.href='index.html';
+  });
+  $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();say('');show()});
+  $('backupBtn').addEventListener('click',async()=>{
+    const {data,error}=await sb.from('coins').select('*');
+    if(error)return say(error.message);
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+    a.download='coins-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  });
+  $('importBtn').addEventListener('click',importAll);
+}
+async function importAll(){
+  say('');
+  const {count,error:ce}=await sb.from('coins').select('*',{count:'exact',head:true});
+  if(ce)return say('Cannot reach the coins table: '+ce.message+'\nHave you run supabase/schema.sql?');
+  if(count>0&&!confirm('The database already has '+count+' coins. Import again anyway? This will create duplicates.'))return;
+  $('importBtn').disabled=true;$('log').textContent='';
+  try{
+    for(const page of ['graded','raw']){
+      const rows=await (await fetch('data/'+page+'.json')).json();
+      log('Importing '+rows.length+' coins for the '+page+' page...');
+      const out=[];
+      for(const [i,r] of rows.entries()){
+        let photo=r.photo||null;
+        if(photo&&!/^https?:/.test(photo)){
+          const resp=await fetch(photo);if(!resp.ok)throw new Error('Missing photo file '+photo);
+          const blob=await resp.blob();
+          const path='import/'+page+'-'+photo.split('/').pop();
+          const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:true});
+          if(error)throw error;
+          photo=sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+        }
+        out.push({page,name:r.name,country:r.country,year:r.year||null,metal:r.metal,grade:r.grade,value:r.value||0,note:r.note||'',photo});
+        if((i+1)%20===0)log('  uploaded '+(i+1)+'/'+rows.length);
+      }
+      const {error}=await sb.from('coins').insert(out);
+      if(error)throw error;
+      log('Done: '+page+' ('+out.length+' coins).');
+    }
+    say('Import finished. Open the site to see your coins.');
+  }catch(e){say('Import stopped: '+(e.message||e));}
+  $('importBtn').disabled=false;
+}
+</script>
+</body>
+</html>
