@@ -1,5 +1,5 @@
 -- Run this once in Supabase: SQL Editor -> New query -> paste -> Run.
--- Only the admin email below can add, edit or delete. Everyone can read.
+-- Only the admin emails below can add, edit or delete. Everyone can read.
 -- To allow another admin later, add their email to the lists below (and create their user in Authentication).
 
 create table if not exists public.coins (
@@ -53,3 +53,25 @@ create policy "Admin can update coin photos" on storage.objects for update to au
   using (bucket_id = 'coin-photos' and (auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
 create policy "Admin can delete coin photos" on storage.objects for delete to authenticated
   using (bucket_id = 'coin-photos' and (auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+
+-- Site settings (the chosen color theme). Anyone can read; only admins can change.
+create table if not exists public.settings (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.settings enable row level security;
+drop policy if exists "Anyone can read settings" on public.settings;
+drop policy if exists "Admin can insert settings" on public.settings;
+drop policy if exists "Admin can update settings" on public.settings;
+drop policy if exists "Admin can delete settings" on public.settings;
+create policy "Anyone can read settings" on public.settings for select using (true);
+create policy "Admin can insert settings" on public.settings for insert to authenticated
+  with check ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+create policy "Admin can update settings" on public.settings for update to authenticated
+  using ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'))
+  with check ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+create policy "Admin can delete settings" on public.settings for delete to authenticated
+  using ((auth.jwt() ->> 'email') in ('cheezymady24@gmail.com'));
+grant select on public.settings to anon, authenticated;
+grant insert, update, delete on public.settings to authenticated;
