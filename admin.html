@@ -60,7 +60,7 @@
     <p>Signed in as <b id="who"></b>.</p>
     <a class="btn" href="index.html">Go to the site</a>
     <button class="sec" id="importBtn" type="button">Import existing coins into the database</button>
-    <button class="sec" id="backupBtn" type="button">Download a backup (JSON)</button>
+    <button class="sec" id="backupBtn" type="button">Download a backup (JSON, with prices)</button>
     <button class="sec" id="logoutBtn" type="button">Log out</button>
     <div class="theme">
       <h2>Site colors &amp; font</h2>
@@ -114,8 +114,12 @@ else{
   $('backupBtn').addEventListener('click',async()=>{
     const {data,error}=await sb.from('coins').select('*');
     if(error)return say(error.message);
+    const {data:pr,error:pe}=await sb.from('coin_prices').select('*');
+    if(pe)return say('Could not read prices: '+pe.message);
+    const m=new Map(pr.map(p=>[p.coin_id,p]));
+    const rows=data.map(c=>{const p=m.get(c.id);return {...c,paid:p?p.paid:null,est_sell:p?p.est_sell:null}});
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,1)],{type:'application/json'}));
     a.download='coins-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
   });
   $('importBtn').addEventListener('click',importAll);
